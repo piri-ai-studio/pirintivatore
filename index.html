@@ -220,7 +220,7 @@ const G = {
   folder: '1uw7GG4KODTTFAv8DRPUrdvN90UEtzPVV',
   quotes: '17-dloLqKJVL7dtlTT0FR3BycTCqGjljA'
 };
-const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','extras','quoteUrl'];
+const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','extras','quoteUrl','savedAt','quoteHash'];
 const TEAM = ['Matteo']; // chi segue i clienti: aggiungi qui altri nomi
 
 const ICON = {
@@ -267,7 +267,7 @@ function norm(c){
   c.extras = Array.isArray(c.extras) && c.extras.length ? c.extras.map((x,i) => ({id: +x.id || i+1, desc: String(x.desc||''), price: num(x.price)})) : DEFAULT_EXTRAS.map(x => Object.assign({}, x));
   c.n = Math.min(120, Math.max(1, Math.round(num(c.n)) || 1));
   c.nextItem = Math.max(c.items.reduce((m,it) => Math.max(m,it.id), 0) + 1, +c.nextItem || 1);
-  ['name','ref','email','phone','vat','addr','subject','start','notes','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','quoteUrl'].forEach(k => { c[k] = String(c[k] ?? ''); });
+  ['name','ref','email','phone','vat','addr','subject','start','notes','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','quoteUrl','savedAt','quoteHash'].forEach(k => { c[k] = String(c[k] ?? ''); });
   if (!c.owner) c.owner = TEAM[0];
   return c;
 }
@@ -283,7 +283,9 @@ const recurTot = c => total(c) - onceTot(c);
 const rata = c => c.n > 0 ? recurTot(c)/c.n : 0;
 const itemLine = it => it.once ? 'una tantum ' + euro(num(it.price)) : numF.format(num(it.qty)) + ' × ' + euro(num(it.price)) + ' = ' + euro(amount(it));
 const locked = c => c.status === 'contratto' || c.status === 'confermato';
-const group = c => c.status === 'confermato' ? 'lav' : (c.status === 'preventivo' || c.status === 'contratto') ? 'conf' : 'elab';
+const group = c => c.status === 'confermato' ? 'lav' : (c.status === 'preventivo' || c.status === 'contratto') ? 'conf' : c.status === 'pronto' ? 'ready' : 'elab';
+const qHash = c => JSON.stringify([c.items, c.n, c.extras]);
+const docIdOf = u => (String(u || '').match(/\/d\/([^/?#]+)/) || [])[1] || '';
 const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 function addMonths(isoDate, n){ const d = new Date(isoDate + 'T00:00'); const day = d.getDate(); d.setMonth(d.getMonth() + n); if (d.getDate() < day) d.setDate(0); return iso(d); }
 const initials = n => (String(n||'?').trim().split(/\s+/).slice(0,2).map(w => w[0]).join('') || '?').toUpperCase();
@@ -396,12 +398,12 @@ function toRow(c){
   const r = rowOf[c.id];
   return [c.id, c.name, c.ref, c.email, c.phone, c.vat, c.addr, c.subject, c.start, c.notes,
     JSON.stringify(c.items), c.n, Math.round(total(c)*100)/100, Math.round(rata(c)*100)/100,
-    c.status === 'confermato' ? 'In lavorazione' : c.status === 'contratto' ? 'Contratto inviato' : c.status === 'preventivo' ? 'Preventivo inviato' : 'In elaborazione', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone, c.sdi, c.pec, c.confirmedAt, c.end, JSON.stringify(c.extras), c.quoteUrl];
+    c.status === 'confermato' ? 'In lavorazione' : c.status === 'contratto' ? 'In attesa di risposta (contratto)' : c.status === 'preventivo' ? 'In attesa di risposta (preventivo)' : c.status === 'pronto' ? 'Da mandare' : 'In elaborazione', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone, c.sdi, c.pec, c.confirmedAt, c.end, JSON.stringify(c.extras), c.quoteUrl, c.savedAt, c.quoteHash];
 }
 function fromRow(r){
   const o = {}; COLS.forEach((k,i) => { o[k] = r[i] ?? ''; });
   try { o.items = JSON.parse(o.items || '[]'); } catch(e) { o.items = []; }
-  o.status = /lavorazione|confermato/i.test(o.status) ? 'confermato' : /contratto/i.test(o.status) ? 'contratto' : /preventivo/i.test(o.status) ? 'preventivo' : '';
+  o.status = /lavorazione|confermato/i.test(o.status) ? 'confermato' : /contratto/i.test(o.status) ? 'contratto' : /attesa|preventivo/i.test(o.status) ? 'preventivo' : /da mandare/i.test(o.status) ? 'pronto' : '';
   return norm(o);
 }
 const timers = {};
@@ -416,14 +418,14 @@ async function push(c){
   if (!rowOf[c.id]) rowOf[c.id] = nextRow++;
   const r = rowOf[c.id];
   try {
-    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':Z' + r, values: [toRow(c)]});
+    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':AB' + r, values: [toRow(c)]});
     setSync('on', 'Salvato su Google Sheets');
   } catch(e) { setSync('err', errText(e)); }
 }
 async function clearRow(id){
   if (!mcp || !rowOf[id]) return;
   const r = rowOf[id]; delete rowOf[id];
-  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':Z' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
+  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':AB' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
 }
 function setSync(state, msg){
   syncState = state; syncMsg = msg;
@@ -439,7 +441,7 @@ async function connect(){
   if (!mcp) { setSync('local', 'Clienti salvati in questo browser'); return; }
   setSync('local', 'Collegamento a Google Sheets…');
   try {
-    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:Z'});
+    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:AB'});
     const vals = deep(p, 'values') || [];
     const fromSheet = [];
     vals.forEach((r,i) => { if (r && r[0]) { const c = fromRow(r); rowOf[c.id] = i + 2; fromSheet.push(c); } });
@@ -531,8 +533,9 @@ function renderBalance(){
 function drawList(){
   const q = query.trim().toLowerCase();
   const rows = clients.filter(c => !q || [c.name,c.ref,c.email].join(' ').toLowerCase().includes(q));
-  const GROUPS = [['elab','In elaborazione'],['conf','Da confermare'],['lav','In lavorazione']];
+  const GROUPS = [['elab','In elaborazione'],['ready','Da mandare'],['conf','In attesa di risposta'],['lav','In lavorazione']];
   const sub = c => c.status === 'confermato' ? (c.end ? 'Scade il ' + fmtDate(c.end) : 'Scadenza da indicare')
+    : c.status === 'pronto' ? 'Preventivo salvato' + (c.savedAt ? ' il ' + fmtDate(c.savedAt) : '') + ', da mandare'
     : c.status ? (c.status === 'contratto' ? 'Contratto inviato' : 'Preventivo inviato') + (c.sentAt ? ' il ' + fmtDate(c.sentAt) : '')
     : [c.ref || c.email, c.owner ? 'segue ' + c.owner : ''].filter(Boolean).join(' · ') || 'Nessun contatto';
   const card = c =>
@@ -568,8 +571,10 @@ function renderClient(c){
        ? '<div class="lockbar"><div><b>In lavorazione</b>Confermato' + (c.confirmedAt ? ' il ' + esc(fmtDate(c.confirmedAt)) : '') + '.' + (link ? ' <a href="' + esc(link) + '">Apri contratto</a>' : '') + '</div>' +
          '<label><span class="lab">Scadenza del contratto</span><input type="date" id="endD"></label><div class="acts"><button class="btn ghost" id="unlock">Sblocca</button></div></div>'
      : (c.status === 'preventivo' || c.status === 'contratto')
-       ? '<div class="lockbar"><div><b>Da confermare</b>' + (c.status === 'contratto' ? 'Contratto inviato' : 'Preventivo inviato') + (c.sentAt ? ' il ' + esc(fmtDate(c.sentAt)) : '') + '.' + (link ? ' <a href="' + esc(link) + '">Apri contratto</a>' : '') + '</div>' +
+       ? '<div class="lockbar"><div><b>In attesa di risposta</b>' + (c.status === 'contratto' ? 'Contratto inviato' : 'Preventivo inviato') + (c.sentAt ? ' il ' + esc(fmtDate(c.sentAt)) : '') + '.' + (link ? ' <a href="' + esc(link) + '">Apri contratto</a>' : '') + '</div>' +
          '<div class="acts"><button class="btn" id="confirmBtn">Confermato</button>' + (L ? '<button class="btn ghost" id="unlock">Sblocca</button>' : '') + '</div></div>'
+     : c.status === 'pronto'
+       ? '<div class="lockbar"><div><b>Da mandare</b>Preventivo salvato' + (c.savedAt ? ' il ' + esc(fmtDate(c.savedAt)) : '') + '. Tocca «Manda preventivo» per inviarlo.</div></div>'
      : '') +
     '<section class="card"><div class="who"><span class="av">' + esc(initials(c.name)) + '</span><div><div class="n">' + esc(c.name) + '</div><div class="m">' + esc(c.subject || 'Nessun oggetto indicato') + '</div></div></div>' +
     '<div class="facts">' + f('Seguito da',c.owner) + f('Referente',c.ref) + f('Tel. referente',c.refPhone) + f('Email',c.email) + f('Telefono locale',c.phone) + f('Sito',c.site) + f('P. IVA / C.F.',c.vat) + f('Indirizzo',c.addr) + f('SDI',c.sdi) + f('PEC',c.pec) + f('Inizio',fmtDate(c.start)) + '</div>' + (qlink || link ? '<p class="doclinks">' + (qlink ? '<a href="' + esc(qlink) + '">Preventivo su Drive</a>' : '') + (link ? '<a href="' + esc(link) + '">Contratto su Drive</a>' : '') + '</p>' : '') + '</section>' +
@@ -578,7 +583,7 @@ function renderClient(c){
     '<section class="result" aria-live="polite"><div class="cap">Fattura · Totale</div><div class="big num" id="tot"></div><div class="rata" id="rbox"><span id="rlab"></span><b class="num" id="rval"></b></div><div class="rata" id="obox"><span>Una tantum</span><b class="num" id="oval"></b></div></section>' +
     '<section class="card' + (L ? ' locked' : '') + '"><h2>Costi extra a carico del cliente</h2><div id="extras"></div><p class="hint" style="margin:10px 0 0">Non inclusi nel totale: li paga il cliente.</p></section>' +
     '<button class="btn ghost wide gen" id="genBtn">' + (L ? 'Vedi contratto' : 'Genera preventivo') + '</button>' +
-    (L ? '' : '<div class="actions"><div class="in-a"><button class="btn" id="sendQ">' + ICON.mail + 'Invia preventivo</button><button class="btn" id="sendC">' + ICON.mail + 'Invia contratto</button></div></div>');
+    (L ? '' : '<div class="actions"><div class="in-a" id="acts"></div></div>');
   $('n').value = c.n;
   drawItems(c, L);
   update(c, true);
@@ -627,8 +632,7 @@ function renderClient(c){
     c.items = c.items.filter(x => x.id !== +b.dataset.del); drawItems(c); update(c);
   });
   $('genBtn').addEventListener('click', () => docSheet(c,'q'));
-  $('sendQ').addEventListener('click', () => sendSheet(c,'q'));
-  $('sendC').addEventListener('click', () => sendSheet(c,'c'));
+  drawActions(c);
 }
 function drawItems(c, L){
   const ro = L ? ' readonly' : '';
@@ -647,7 +651,43 @@ function drawItems(c, L){
   c.extras.forEach(x => { $('extras').querySelector('label[for="x' + x.id + '"]').textContent = x.desc; $('x'+x.id).value = x.price || ''; });
   if (L) $('n').readOnly = true;
 }
+function drawActions(c){
+  const box = $('acts'); if (!box) return;
+  const ready = c.status === 'pronto';
+  const inWait = c.status === 'preventivo';
+  box.innerHTML = (ready
+      ? '<button class="btn" id="sendQ">' + ICON.mail + 'Manda preventivo</button>'
+      : '<button class="btn' + (inWait ? ' ghost' : '') + '" id="saveQ">Salva preventivo</button>') +
+    '<button class="btn ghost" id="sendC">' + ICON.mail + 'Invia contratto</button>';
+  if ($('sendQ')) $('sendQ').addEventListener('click', () => sendSheet(c,'q'));
+  if ($('saveQ')) $('saveQ').addEventListener('click', e => saveQuote(c, e.currentTarget));
+  $('sendC').addEventListener('click', () => sendSheet(c,'c'));
+}
+async function saveQuote(c, btn){
+  if (!c.items.length) { btn.textContent = 'Aggiungi almeno una voce'; setTimeout(() => drawActions(c), 1800); return; }
+  btn.disabled = true; btn.textContent = mcp ? 'Salvo su Drive…' : 'Salvo…';
+  if (mcp) {
+    try {
+      const res = await call('Google Drive', 'create_file', {title: 'Preventivo – ' + c.name + ' – ' + today().replace(/\//g,'-'), parentId: G.quotes, textContent: quoteHtml(c), contentMimeType: 'text/html'});
+      const id = deep(res, 'id');
+      const url = deep(res, 'viewUrl') || (id ? 'https://docs.google.com/document/d/' + id + '/edit' : '');
+      if (url) c.quoteUrl = safeUrl(url);
+    } catch(e) {
+      btn.disabled = false; btn.textContent = 'Salva preventivo';
+      setSync('err', errText(e));
+      const m = document.createElement('p'); m.className = 'msg err'; m.textContent = 'Non salvato su Drive. ' + errText(e);
+      $('genBtn').after(m); setTimeout(() => m.remove(), 6000);
+      return;
+    }
+  }
+  c.status = 'pronto'; c.savedAt = iso(new Date()); c.quoteHash = qHash(c);
+  save(c); route();
+}
 function update(c, noSave){
+  if (!noSave && c.status === 'pronto' && c.quoteHash !== qHash(c)) {
+    c.status = ''; drawActions(c);
+    const bar = document.querySelector('.lockbar'); if (bar) bar.remove();
+  }
   c.items.forEach(it => { const a = $('a'+it.id); if (a) a.textContent = eur.format(amount(it)); });
   $('tot').textContent = eur.format(total(c));
   $('obox').hidden = !(onceTot(c) > 0); $('oval').textContent = eur.format(onceTot(c));
@@ -787,13 +827,13 @@ function sendSheet(c, kind){
     (isQ ? 'le invio il preventivo come concordato.\n\n' + quoteText(c)
          : 'le invio in allegato il contratto di collaborazione per ' + (c.subject || 'il lavoro concordato') + '.\nTotale ' + euro(total(c)) + ', da corrispondere in ' + rateTxt(c) + '.\n\nPer accettazione lo firmi e me lo rimandi.') +
     '\n\nResto a disposizione.\nMatteo Catalano';
-  openSheet(isQ ? 'Invia preventivo' : 'Invia contratto',
+  openSheet(isQ ? 'Manda preventivo' : 'Invia contratto',
     '<div class="form"><label><span class="lab">A</span><input class="in" id="s_to" type="email" placeholder="Email del cliente"></label>' +
     '<label><span class="lab">Oggetto</span><input class="in" id="s_sub"></label>' +
     '<label><span class="lab">Messaggio</span><textarea class="in" id="s_body" style="min-height:220px"></textarea></label></div>' +
     (isQ ? '' : '<p class="hint" style="margin-top:10px">' + (mcp ? 'Il contratto viene creato dal tuo modello su Drive, compilato con i dati del cliente e allegato in PDF.' : 'Allega il contratto alla mail prima di inviarla.') + '</p>') +
     '<div class="btns" id="sbtns">' + (mcp
-      ? '<button class="btn" id="go">' + ICON.mail + 'Invia ' + (isQ ? 'preventivo' : 'contratto') + '</button>'
+      ? '<button class="btn" id="go">' + ICON.mail + (isQ ? 'Manda preventivo' : 'Invia contratto') + '</button>'
       : '<a class="btn" id="mailto" href="#">' + ICON.mail + 'Apri nella mail</a><button class="btn ghost" id="cp2">Copia messaggio</button>') + '</div>' +
     '<div id="conf"></div>');
   $('s_to').value = c.email || ''; $('s_sub').value = subj; $('s_body').value = body;
@@ -856,9 +896,13 @@ async function doSend(c, kind, v){
       steps(list, ++at);
     } else {
       steps(list, at);
-      const res = await call('Google Drive', 'create_file', {title: 'Preventivo – ' + c.name + ' – ' + today().replace(/\//g,'-'), parentId: G.quotes, textContent: quoteHtml(c), contentMimeType: 'text/html'});
-      const docId = deep(res, 'id');
-      url = deep(res, 'viewUrl') || (docId ? 'https://docs.google.com/document/d/' + docId + '/edit' : '');
+      let docId = c.quoteHash === qHash(c) ? docIdOf(c.quoteUrl) : '';
+      if (docId) url = c.quoteUrl;
+      else {
+        const res = await call('Google Drive', 'create_file', {title: 'Preventivo – ' + c.name + ' – ' + today().replace(/\//g,'-'), parentId: G.quotes, textContent: quoteHtml(c), contentMimeType: 'text/html'});
+        docId = deep(res, 'id');
+        url = deep(res, 'viewUrl') || (docId ? 'https://docs.google.com/document/d/' + docId + '/edit' : '');
+      }
       if (!docId) throw {code:'tool_error', server:'Google Drive', message:'non ho ricevuto il preventivo creato.'};
       c.quoteUrl = safeUrl(url);
       steps(list, ++at);
