@@ -395,7 +395,9 @@ function errText(e){
   }
 }
 function toRow(c){
-  const r = rowOf[c.id];
+  return toRowRaw(c).map(v => typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v);
+}
+function toRowRaw(c){
   return [c.id, c.name, c.ref, c.email, c.phone, c.vat, c.addr, c.subject, c.start, c.notes,
     JSON.stringify(c.items), c.n, Math.round(total(c)*100)/100, Math.round(rata(c)*100)/100,
     c.status === 'confermato' ? 'In lavorazione' : c.status === 'contratto' ? 'In attesa di risposta (contratto)' : c.status === 'preventivo' ? 'In attesa di risposta (preventivo)' : c.status === 'pronto' ? 'Da mandare' : 'In elaborazione', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone, c.sdi, c.pec, c.confirmedAt, c.end, JSON.stringify(c.extras), c.quoteUrl, c.savedAt, c.quoteHash];
