@@ -108,6 +108,15 @@ button,input,textarea,select{font:inherit;color:inherit}
 .steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--muted)}
 .steps li.done{color:var(--ink)}.steps li.done::before{content:"✓ ";color:#1C9A5E;font-weight:700}
 .steps li.now{color:var(--blue);font-weight:600}
+/* ricerca locale */
+.finder{background:var(--blue-soft);border-radius:16px;padding:14px;margin-bottom:4px}
+.finder .lab{color:var(--blue)}
+.finder .in{background:var(--card)}
+.res{display:grid;gap:6px;margin-top:8px}
+.res button{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px}
+.res button b{display:block;font-weight:700}
+.res button span{font-size:13px;color:var(--muted)}
+.res p{margin:4px 2px 0;font-size:13px;color:var(--muted)}
 /* fogli */
 .ov{position:fixed;inset:0;z-index:20;background:rgba(10,12,18,.45);display:flex;align-items:flex-end;justify-content:center}
 .ov[hidden]{display:none}
@@ -151,7 +160,7 @@ const G = {
   template: '1_PWGNtiFhm6DhPNCQYn9oiY5KlPr3jD9h8jLpQrIwmc',
   folder: '1uw7GG4KODTTFAv8DRPUrdvN90UEtzPVV'
 };
-const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner'];
+const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner','site','refPhone'];
 const TEAM = ['Matteo']; // chi segue i clienti: aggiungi qui altri nomi
 
 const ICON = {
@@ -165,8 +174,9 @@ const ICON = {
 const FIELDS = [
   ['owner','Seguito da','select'],
   ['name','Nome o ragione sociale','text'],['ref','Referente','text'],
-  ['email','Email','email'],['phone','Telefono','tel'],
-  ['vat','P. IVA o codice fiscale','text'],['addr','Indirizzo o sede','text'],
+  ['refPhone','Telefono del referente','tel'],
+  ['email','Email','email'],['phone','Telefono del locale','tel'],
+  ['vat','P. IVA o codice fiscale','text'],['addr','Indirizzo o sede','text'],['site','Sito web','url'],
   ['subject','Oggetto del lavoro','text'],['start','Data di inizio','date'],
   ['notes','Note per il contratto','area']
 ];
@@ -188,7 +198,7 @@ function norm(c){
   c.items = Array.isArray(c.items) ? c.items.map((it,i) => ({id: +it.id || i+1, desc: String(it.desc||''), qty: num(it.qty), price: num(it.price)})) : [];
   c.n = Math.min(120, Math.max(1, Math.round(num(c.n)) || 1));
   c.nextItem = Math.max(c.items.reduce((m,it) => Math.max(m,it.id), 0) + 1, +c.nextItem || 1);
-  ['name','ref','email','phone','vat','addr','subject','start','notes','status','sentAt','contractUrl','owner'].forEach(k => { c[k] = String(c[k] ?? ''); });
+  ['name','ref','email','phone','vat','addr','subject','start','notes','status','sentAt','contractUrl','owner','site','refPhone'].forEach(k => { c[k] = String(c[k] ?? ''); });
   if (!c.owner) c.owner = TEAM[0];
   return c;
 }
@@ -287,7 +297,7 @@ function toRow(c){
   const r = rowOf[c.id];
   return [c.id, c.name, c.ref, c.email, c.phone, c.vat, c.addr, c.subject, c.start, c.notes,
     JSON.stringify(c.items), c.n, Math.round(total(c)*100)/100, '=IF(L' + r + '=0,0,M' + r + '/L' + r + ')',
-    c.status === 'contratto' ? 'Contratto inviato' : c.status === 'preventivo' ? 'Preventivo inviato' : 'Bozza', c.sentAt, c.contractUrl, c.owner];
+    c.status === 'contratto' ? 'Contratto inviato' : c.status === 'preventivo' ? 'Preventivo inviato' : 'Bozza', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone];
 }
 function fromRow(r){
   const o = {}; COLS.forEach((k,i) => { o[k] = r[i] ?? ''; });
@@ -307,14 +317,14 @@ async function push(c){
   if (!rowOf[c.id]) rowOf[c.id] = nextRow++;
   const r = rowOf[c.id];
   try {
-    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':R' + r, values: [toRow(c)]});
+    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':T' + r, values: [toRow(c)]});
     setSync('on', 'Salvato su Google Sheets');
   } catch(e) { setSync('err', errText(e)); }
 }
 async function clearRow(id){
   if (!mcp || !rowOf[id]) return;
   const r = rowOf[id]; delete rowOf[id];
-  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':R' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
+  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':T' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
 }
 function setSync(state, msg){
   syncState = state; syncMsg = msg;
@@ -330,7 +340,7 @@ async function connect(){
   if (!mcp) { setSync('local', 'Clienti salvati in questo browser'); return; }
   setSync('local', 'Collegamento a Google Sheets…');
   try {
-    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:R'});
+    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:T'});
     const vals = deep(p, 'values') || [];
     const fromSheet = [];
     vals.forEach((r,i) => { if (r && r[0]) { const c = fromRow(r); rowOf[c.id] = i + 2; fromSheet.push(c); } });
@@ -392,7 +402,7 @@ function renderClient(c){
     (L ? '<div class="lockbar"><div><b>Scheda bloccata</b>Contratto inviato' + (c.sentAt ? ' il ' + esc(fmtDate(c.sentAt)) : '') + '.' + (link ? ' <a href="' + esc(link) + '">Apri contratto</a>' : '') + '</div><button class="btn ghost" id="unlock">Sblocca</button></div>'
        : c.status === 'preventivo' ? '<div class="lockbar"><div><b>Preventivo inviato</b>' + (c.sentAt ? 'Il ' + esc(fmtDate(c.sentAt)) + '. ' : '') + 'Quando invii il contratto la scheda si blocca.</div></div>' : '') +
     '<section class="card"><div class="who"><span class="av">' + esc(initials(c.name)) + '</span><div><div class="n">' + esc(c.name) + '</div><div class="m">' + esc(c.subject || 'Nessun oggetto indicato') + '</div></div></div>' +
-    '<div class="facts">' + f('Seguito da',c.owner) + f('Referente',c.ref) + f('Email',c.email) + f('Telefono',c.phone) + f('P. IVA / C.F.',c.vat) + f('Indirizzo',c.addr) + f('Inizio',fmtDate(c.start)) + '</div></section>' +
+    '<div class="facts">' + f('Seguito da',c.owner) + f('Referente',c.ref) + f('Tel. referente',c.refPhone) + f('Email',c.email) + f('Telefono locale',c.phone) + f('Sito',c.site) + f('P. IVA / C.F.',c.vat) + f('Indirizzo',c.addr) + f('Inizio',fmtDate(c.start)) + '</div></section>' +
     '<section class="card' + (L ? ' locked' : '') + '"><h2>Voci del preventivo</h2><div id="items"></div><button class="add" id="addItem">' + ICON.plus.replace('<svg','<svg width="18" height="18"') + 'Aggiungi voce</button>' +
     '<div class="rates"><span class="lab">Numero di rate</span><div class="step"><button id="minus" aria-label="Una rata in meno">−</button><input id="n" type="number" inputmode="numeric" min="1" max="120" aria-label="Numero di rate"><button id="plus" aria-label="Una rata in più">+</button></div></div></section>' +
     '<section class="result" aria-live="polite"><div class="cap">Totale</div><div class="big num" id="tot"></div><div class="rata"><span id="rlab"></span><b class="num" id="rval"></b></div></section>' +
@@ -477,10 +487,11 @@ function clientForm(c){
     : t === 'select' ? '<select class="in" id="f_' + k + '">' + TEAM.map(n => '<option>' + esc(n) + '</option>').join('') + '</select>'
     : '<input class="in" id="f_' + k + '" type="' + t + '">') + '</label>';
   openSheet(isNew ? 'Nuovo cliente' : 'Modifica cliente',
-    '<form class="form" id="cf" novalidate>' + FIELDS.map(fld).join('') + '<p class="hint" id="ferr" hidden>Inserisci almeno il nome del cliente.</p>' +
+    '<form class="form" id="cf" novalidate>' + (mcp ? '<div class="finder"><label><span class="lab">Cerca il locale su Mapbox</span><input class="in" id="fq" type="search" placeholder="Es. Black Sheep Asti" autocomplete="off"></label><div class="res" id="fres"></div></div>' : '') + FIELDS.map(fld).join('') + '<p class="hint" id="ferr" hidden>Inserisci almeno il nome del cliente.</p>' +
     '<div class="btns"><button class="btn" type="submit">' + (isNew ? 'Crea cliente' : 'Salva') + '</button>' +
     (isNew ? '' : '<button class="btn danger" type="button" id="delC">Elimina cliente</button>') + '</div></form>');
   FIELDS.forEach(([k]) => { $('f_'+k).value = d[k] || (k === 'owner' ? TEAM[0] : ''); });
+  if (mcp) setupFinder();
   $('cf').addEventListener('submit', e => {
     e.preventDefault();
     const v = {}; FIELDS.forEach(([k]) => { v[k] = $('f_'+k).value.trim(); });
@@ -496,6 +507,66 @@ function clientForm(c){
       if (b.dataset.armed) { clients = clients.filter(x => x !== c); saveLocal(); clearRow(c.id); location.hash = 'clienti'; return; }
       b.dataset.armed = '1'; b.textContent = 'Tocca di nuovo per eliminare';
     });
+  }
+}
+const ASTI = {longitude: 8.2063, latitude: 44.9008};
+function textOf(r){ return (r && Array.isArray(r.content) ? r.content : []).filter(b => b && b.type === 'text').map(b => b.text).join('\n'); }
+function parseSearch(r){
+  const feats = deep(r && r.structuredContent, 'features');
+  if (Array.isArray(feats) && feats.length) return feats.map(f => { const p = f.properties || {}; return {id: p.mapbox_id || f.id || '', name: p.name || '', addr: p.full_address || p.place_formatted || p.address || ''}; }).filter(x => x.id);
+  const out = [];
+  textOf(r).split(/\n(?=\d+\.\s)/).forEach(b => {
+    const m = b.match(/^\s*\d+\.\s+(.+)/); const id = (b.match(/Mapbox ID:\s*(\S+)/) || [])[1];
+    if (m && id) out.push({id, name: m[1].trim(), addr: ((b.match(/Address:\s*(.+)/) || [])[1] || '').trim()});
+  });
+  return out;
+}
+function parseDetails(r){
+  const sc = r && r.structuredContent; const t = textOf(r);
+  const line = k => ((t.match(new RegExp('^\\s*' + k + ':\\s*(.+)$', 'mi')) || [])[1] || '').trim();
+  const pick = (...ks) => { for (const k of ks) { const v = deep(sc, k); if (typeof v === 'string' && v) return v; } return ''; };
+  const clean = a => a.replace(/,\s*(Italy|Italia)\s*$/i, '');
+  return {
+    name: pick('name') || line('Name'),
+    addr: clean(pick('full_address', 'address') || line('Address')),
+    phone: pick('phone') || line('Phone'),
+    site: safeUrl(pick('website') || line('Website'))
+  };
+}
+function setupFinder(){
+  let timer = null, seq = 0;
+  const box = $('fres');
+  const say = t => { box.innerHTML = '<p></p>'; box.firstChild.textContent = t; };
+  $('fq').addEventListener('input', e => {
+    const q = e.target.value.trim(); clearTimeout(timer);
+    if (q.length < 3) { box.innerHTML = ''; return; }
+    timer = setTimeout(async () => {
+      const my = ++seq; say('Cerco…');
+      try {
+        const r = await mcp.callTool('Mapbox', 'search_and_geocode_tool', {q, proximity: ASTI, country: ['IT'], language: 'it', auto_complete: true, types: ['poi']});
+        if (my !== seq) return;
+        const list = parseSearch(r).slice(0, 6);
+        if (!list.length) { say('Nessun locale trovato. Prova ad aggiungere la città.'); return; }
+        box.innerHTML = list.map((x,i) => '<button type="button" data-i="' + i + '"><b></b><span></span></button>').join('');
+        box.querySelectorAll('button').forEach((b,i) => {
+          b.querySelector('b').textContent = list[i].name; b.querySelector('span').textContent = list[i].addr;
+          b.addEventListener('click', () => choose(list[i]));
+        });
+      } catch(err) { if (my === seq) say(errText(Object.assign({server: 'Mapbox'}, err))); }
+    }, 450);
+  });
+  async function choose(x){
+    say('Prendo i dati di ' + x.name + '…');
+    $('f_name').value = x.name; $('f_addr').value = x.addr.replace(/,\s*(Italy|Italia)\s*$/i, '');
+    try {
+      const d = parseDetails(await mcp.callTool('Mapbox', 'place_details_tool', {mapbox_id: x.id}));
+      if (d.name) $('f_name').value = d.name;
+      if (d.addr) $('f_addr').value = d.addr;
+      if (d.phone) $('f_phone').value = d.phone;
+      if (d.site) $('f_site').value = d.site;
+      say('Dati inseriti da Mapbox. P. IVA ed email vanno aggiunte a mano' + (d.site ? ': le trovi di solito in fondo al sito del locale.' : '.'));
+    } catch(err) { say('Nome e indirizzo inseriti. ' + errText(Object.assign({server: 'Mapbox'}, err))); }
+    $('f_ref').focus();
   }
 }
 function docSheet(c, kind){
