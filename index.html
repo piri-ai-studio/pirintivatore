@@ -43,9 +43,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .av{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:17px}
 .cl .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl .m{font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cl .t{text-align:right}
-.cl .t b{display:block;color:var(--blue);font-weight:700}
-.cl .t span{font-size:13px;color:var(--muted)}
+.cl .chev{width:20px;height:20px;color:var(--muted)}
 .empty{text-align:center;color:var(--muted);padding:48px 16px}
 .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
 .fab{position:fixed;z-index:6;right:max(16px,calc(50vw - 344px));bottom:24px;display:flex;align-items:center;gap:8px;height:56px;padding:0 22px;border:0;border-radius:18px;background:var(--blue);color:var(--blue-ink);font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(47,78,162,.35);cursor:pointer}
@@ -200,7 +198,7 @@ function drawList(){
   $('list').innerHTML = rows.length ? rows.map(c =>
     '<button class="cl" data-id="' + esc(c.id) + '"><span class="av">' + esc(initials(c.name)) + '</span>' +
     '<span><span class="n" style="display:block">' + esc(c.name || 'Senza nome') + '</span><span class="m" style="display:block">' + esc(c.ref || c.email || 'Nessun contatto') + '</span></span>' +
-    '<span class="t num"><b>' + eur.format(total(c)) + '</b><span>' + c.n + ' × ' + eur.format(rata(c)) + '</span></span></button>').join('')
+    '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>').join('')
     : '<div class="empty"><b>' + (q ? 'Nessun risultato' : 'Nessun cliente') + '</b>' + (q ? 'Prova con un altro nome.' : 'Tocca «Nuovo cliente» per aggiungere il primo.') + '</div>';
 }
 function renderClient(c){
