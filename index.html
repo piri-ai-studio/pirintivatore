@@ -296,7 +296,7 @@ function errText(e){
 function toRow(c){
   const r = rowOf[c.id];
   return [c.id, c.name, c.ref, c.email, c.phone, c.vat, c.addr, c.subject, c.start, c.notes,
-    JSON.stringify(c.items), c.n, Math.round(total(c)*100)/100, '=IF(L' + r + '=0,0,M' + r + '/L' + r + ')',
+    JSON.stringify(c.items), c.n, Math.round(total(c)*100)/100, '=M' + r + '/L' + r,
     c.status === 'contratto' ? 'Contratto inviato' : c.status === 'preventivo' ? 'Preventivo inviato' : 'Bozza', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone];
 }
 function fromRow(r){
