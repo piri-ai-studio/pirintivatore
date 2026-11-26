@@ -115,6 +115,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 .lockbar input[type=date]{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 10px;font-size:16px}
 .mini{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .kind{flex:1;align-self:center;font-weight:700}
+.kindsel{flex:1;font-weight:700}
+.locked .kindsel{appearance:none;background:transparent;padding-left:0;opacity:1;color:var(--ink)}
 .addsel{display:block;margin-top:12px}
 .addsel select{color:var(--blue);font-weight:700;background:transparent;border:1.5px dashed var(--line);text-align:center;cursor:pointer}
 .locked .addsel{display:none}
@@ -211,8 +213,8 @@ function seed(){
     items:[{id:1,kind:'gestione',desc:'',qty:12,price:350},{id:2,kind:'sito',desc:'',qty:1,price:1800}]}];
 }
 const KINDS = {gestione:'Gestione mensile', funzione:'Funzione aggiuntiva', assistenza:'Assistenza', sito:'Sito internet', altro:'Altra voce'};
-const ADDABLE = ['funzione','assistenza','sito'];
-const DEFAULT_GESTIONE = {kind:'gestione', qty:12, price:350};
+const ADDABLE = ['assistenza','gestione','funzione','sito'];
+const DEFAULT_GESTIONE = {kind:'assistenza', qty:12, price:350};
 const DEFAULT_EXTRAS = [{id:1, desc:'Dominio', price:0}, {id:2, desc:'Email', price:0}];
 const itemName = it => it.kind === 'funzione' ? 'Funzione aggiuntiva' + (it.desc ? ': ' + it.desc : '') : it.kind === 'altro' ? (it.desc || 'Voce') : KINDS[it.kind];
 function norm(c){
@@ -500,6 +502,7 @@ function renderClient(c){
   $('items').addEventListener('input', e => {
     const box = e.target.closest('.item'); if (!box) return;
     const it = c.items.find(x => x.id === +box.dataset.id); const k = e.target.dataset.f; if (!it || !k) return;
+    if (k === 'kind') { it.kind = e.target.value; if (it.kind !== 'funzione' && it.kind !== 'altro') it.desc = ''; drawItems(c); update(c); return; }
     it[k] = k === 'desc' ? e.target.value : num(e.target.value);
     update(c);
   });
@@ -513,13 +516,12 @@ function renderClient(c){
 }
 function drawItems(c, L){
   const ro = L ? ' readonly' : '';
-  const head = it => it.kind === 'gestione' || it.kind === 'assistenza' || it.kind === 'sito'
-    ? '<div class="desc"><span class="kind">' + KINDS[it.kind] + '</span><button class="del" data-del="' + it.id + '" aria-label="Rimuovi la voce">×</button></div>'
-    : '<div class="desc"><span class="kind">' + KINDS[it.kind] + '</span><button class="del" data-del="' + it.id + '" aria-label="Rimuovi la voce">×</button></div>' +
-      '<input class="in" style="margin-top:8px" id="d' + it.id + '" data-f="desc" placeholder="' + (it.kind === 'funzione' ? 'Qual è la funzione aggiuntiva?' : 'Descrizione della voce') + '" aria-label="Descrizione"' + ro + '>';
+  const opts = it => (it.kind === 'altro' ? ['altro'] : []).concat(ADDABLE).map(k => '<option value="' + k + '"' + (k === it.kind ? ' selected' : '') + '>' + (k === 'altro' ? esc(it.desc || 'Altra voce') : KINDS[k]) + '</option>').join('');
+  const head = it => '<div class="desc"><select class="in kindsel" data-f="kind" aria-label="Tipo di voce"' + (L ? ' disabled' : '') + '>' + opts(it) + '</select><button class="del" data-del="' + it.id + '" aria-label="Rimuovi la voce">×</button></div>' +
+    (it.kind === 'funzione' ? '<input class="in" style="margin-top:8px" id="d' + it.id + '" data-f="desc" placeholder="Qual è la funzione aggiuntiva?" aria-label="Funzione aggiuntiva"' + ro + '>' : '');
   $('items').innerHTML = c.items.length ? c.items.map(it =>
     '<div class="item" data-id="' + it.id + '">' + head(it) +
-    '<div class="row"><label><span class="lab">' + (it.kind === 'gestione' ? 'Mesi' : 'Qtà') + '</span><input class="in r" id="q' + it.id + '" data-f="qty" type="number" inputmode="decimal" step="any" min="0"' + ro + '></label>' +
+    '<div class="row"><label><span class="lab">' + (it.kind === 'gestione' || it.kind === 'assistenza' ? 'Mesi' : 'Qtà') + '</span><input class="in r" id="q' + it.id + '" data-f="qty" type="number" inputmode="decimal" step="any" min="0"' + ro + '></label>' +
     '<label><span class="lab">Prezzo unitario</span><input class="in r" id="p' + it.id + '" data-f="price" type="number" inputmode="decimal" step="any"' + ro + '></label>' +
     '<div><span class="lab" style="text-align:right">Importo</span><span class="amt" id="a' + it.id + '"></span></div></div></div>').join('')
     : '<p class="hint" style="margin:0">Nessuna voce. Aggiungi la prima.</p>';
