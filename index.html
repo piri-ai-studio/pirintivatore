@@ -160,7 +160,7 @@ const G = {
   template: '1_PWGNtiFhm6DhPNCQYn9oiY5KlPr3jD9h8jLpQrIwmc',
   folder: '1uw7GG4KODTTFAv8DRPUrdvN90UEtzPVV'
 };
-const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner','site','refPhone'];
+const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec'];
 const TEAM = ['Matteo']; // chi segue i clienti: aggiungi qui altri nomi
 
 const ICON = {
@@ -177,6 +177,7 @@ const FIELDS = [
   ['refPhone','Telefono del referente','tel'],
   ['email','Email','email'],['phone','Telefono del locale','tel'],
   ['vat','P. IVA o codice fiscale','text'],['addr','Indirizzo o sede','text'],['site','Sito web','url'],
+  ['sdi','Codice SDI','text'],['pec','PEC','email'],
   ['subject','Oggetto del lavoro','text'],['start','Data di inizio','date'],
   ['notes','Note per il contratto','area']
 ];
@@ -198,7 +199,7 @@ function norm(c){
   c.items = Array.isArray(c.items) ? c.items.map((it,i) => ({id: +it.id || i+1, desc: String(it.desc||''), qty: num(it.qty), price: num(it.price)})) : [];
   c.n = Math.min(120, Math.max(1, Math.round(num(c.n)) || 1));
   c.nextItem = Math.max(c.items.reduce((m,it) => Math.max(m,it.id), 0) + 1, +c.nextItem || 1);
-  ['name','ref','email','phone','vat','addr','subject','start','notes','status','sentAt','contractUrl','owner','site','refPhone'].forEach(k => { c[k] = String(c[k] ?? ''); });
+  ['name','ref','email','phone','vat','addr','subject','start','notes','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec'].forEach(k => { c[k] = String(c[k] ?? ''); });
   if (!c.owner) c.owner = TEAM[0];
   return c;
 }
@@ -297,7 +298,7 @@ function toRow(c){
   const r = rowOf[c.id];
   return [c.id, c.name, c.ref, c.email, c.phone, c.vat, c.addr, c.subject, c.start, c.notes,
     JSON.stringify(c.items), c.n, Math.round(total(c)*100)/100, '=M' + r + '/L' + r,
-    c.status === 'contratto' ? 'Contratto inviato' : c.status === 'preventivo' ? 'Preventivo inviato' : 'Bozza', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone];
+    c.status === 'contratto' ? 'Contratto inviato' : c.status === 'preventivo' ? 'Preventivo inviato' : 'Bozza', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone, c.sdi, c.pec];
 }
 function fromRow(r){
   const o = {}; COLS.forEach((k,i) => { o[k] = r[i] ?? ''; });
@@ -317,14 +318,14 @@ async function push(c){
   if (!rowOf[c.id]) rowOf[c.id] = nextRow++;
   const r = rowOf[c.id];
   try {
-    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':T' + r, values: [toRow(c)]});
+    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':V' + r, values: [toRow(c)]});
     setSync('on', 'Salvato su Google Sheets');
   } catch(e) { setSync('err', errText(e)); }
 }
 async function clearRow(id){
   if (!mcp || !rowOf[id]) return;
   const r = rowOf[id]; delete rowOf[id];
-  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':T' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
+  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':V' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
 }
 function setSync(state, msg){
   syncState = state; syncMsg = msg;
@@ -340,7 +341,7 @@ async function connect(){
   if (!mcp) { setSync('local', 'Clienti salvati in questo browser'); return; }
   setSync('local', 'Collegamento a Google Sheets…');
   try {
-    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:T'});
+    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:V'});
     const vals = deep(p, 'values') || [];
     const fromSheet = [];
     vals.forEach((r,i) => { if (r && r[0]) { const c = fromRow(r); rowOf[c.id] = i + 2; fromSheet.push(c); } });
@@ -402,7 +403,7 @@ function renderClient(c){
     (L ? '<div class="lockbar"><div><b>Scheda bloccata</b>Contratto inviato' + (c.sentAt ? ' il ' + esc(fmtDate(c.sentAt)) : '') + '.' + (link ? ' <a href="' + esc(link) + '">Apri contratto</a>' : '') + '</div><button class="btn ghost" id="unlock">Sblocca</button></div>'
        : c.status === 'preventivo' ? '<div class="lockbar"><div><b>Preventivo inviato</b>' + (c.sentAt ? 'Il ' + esc(fmtDate(c.sentAt)) + '. ' : '') + 'Quando invii il contratto la scheda si blocca.</div></div>' : '') +
     '<section class="card"><div class="who"><span class="av">' + esc(initials(c.name)) + '</span><div><div class="n">' + esc(c.name) + '</div><div class="m">' + esc(c.subject || 'Nessun oggetto indicato') + '</div></div></div>' +
-    '<div class="facts">' + f('Seguito da',c.owner) + f('Referente',c.ref) + f('Tel. referente',c.refPhone) + f('Email',c.email) + f('Telefono locale',c.phone) + f('Sito',c.site) + f('P. IVA / C.F.',c.vat) + f('Indirizzo',c.addr) + f('Inizio',fmtDate(c.start)) + '</div></section>' +
+    '<div class="facts">' + f('Seguito da',c.owner) + f('Referente',c.ref) + f('Tel. referente',c.refPhone) + f('Email',c.email) + f('Telefono locale',c.phone) + f('Sito',c.site) + f('P. IVA / C.F.',c.vat) + f('Indirizzo',c.addr) + f('SDI',c.sdi) + f('PEC',c.pec) + f('Inizio',fmtDate(c.start)) + '</div></section>' +
     '<section class="card' + (L ? ' locked' : '') + '"><h2>Voci del preventivo</h2><div id="items"></div><button class="add" id="addItem">' + ICON.plus.replace('<svg','<svg width="18" height="18"') + 'Aggiungi voce</button>' +
     '<div class="rates"><span class="lab">Numero di rate</span><div class="step"><button id="minus" aria-label="Una rata in meno">−</button><input id="n" type="number" inputmode="numeric" min="1" max="120" aria-label="Numero di rate"><button id="plus" aria-label="Una rata in più">+</button></div></div></section>' +
     '<section class="result" aria-live="polite"><div class="cap">Totale</div><div class="big num" id="tot"></div><div class="rata"><span id="rlab"></span><b class="num" id="rval"></b></div></section>' +
