@@ -87,6 +87,27 @@ button,input,textarea,select{font:inherit;color:inherit}
 .btn.danger{background:transparent;color:var(--red)}
 .btn.wide{width:100%}
 .gen{margin-bottom:14px}
+.sync{font-size:13px;color:var(--muted);margin:-6px 0 14px;display:flex;align-items:center;gap:8px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.sync.on i{background:#1C9A5E}.sync.err i{background:var(--red)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--blue-soft);color:var(--blue);white-space:nowrap}
+.badge.lock{background:var(--ink);color:var(--bg)}
+.cl .side{display:flex;align-items:center;gap:8px}
+.lockbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:14px;font-size:14.5px}
+.lockbar b{display:block}
+.lockbar a{color:var(--blue);font-weight:700}
+.locked .in,.locked .step input{background:transparent;padding-left:0;padding-right:0}
+.locked .add,.locked .del,.locked .step button{display:none}
+.locked .item .row{grid-template-columns:64px minmax(0,1fr) minmax(0,1fr)}
+.btn[disabled]{opacity:.55;cursor:default}
+.confirm{background:var(--card);border-radius:16px;padding:16px;box-shadow:var(--shadow);margin-top:14px}
+.confirm p{margin:0 0 12px}
+.confirm .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.msg{font-size:14px;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.msg.err{background:light-dark(#FCEBE8,#3A1E1A);color:var(--red)}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--muted)}
+.steps li.done{color:var(--ink)}.steps li.done::before{content:"✓ ";color:#1C9A5E;font-weight:700}
+.steps li.now{color:var(--blue);font-weight:600}
 /* fogli */
 .ov{position:fixed;inset:0;z-index:20;background:rgba(10,12,18,.45);display:flex;align-items:flex-end;justify-content:center}
 .ov[hidden]{display:none}
@@ -116,58 +137,211 @@ textarea.in{min-height:96px;resize:vertical;line-height:1.45}
 {
 const $ = id => document.getElementById(id);
 const eur = new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',useGrouping:'always'});
+const eurN = new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'});
+const euro = x => '€ ' + eurN.format(x);
 const numF = new Intl.NumberFormat('it-IT',{maximumFractionDigits:2});
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+const num = v => { const x = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(x) ? x : 0; };
 const KEY = 'pirintivatore-clienti-v1';
+
+/* Google: foglio clienti, modello del contratto, cartella dei contratti */
+const G = {
+  sheet: '1AAiCitlu7AJ6i-qZF-3JqjuByDIaHOyZGAzYLeyyA8Q', tab: 'Clienti',
+  sheetUrl: 'https://docs.google.com/spreadsheets/d/1AAiCitlu7AJ6i-qZF-3JqjuByDIaHOyZGAzYLeyyA8Q/edit',
+  template: '1_PWGNtiFhm6DhPNCQYn9oiY5KlPr3jD9h8jLpQrIwmc',
+  folder: '1uw7GG4KODTTFAv8DRPUrdvN90UEtzPVV'
+};
+const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner'];
+const TEAM = ['Matteo']; // chi segue i clienti: aggiungi qui altri nomi
+
 const ICON = {
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
   close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  mail:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></svg>'
+  mail:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></svg>',
+  chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
 };
 const FIELDS = [
+  ['owner','Seguito da','select'],
   ['name','Nome o ragione sociale','text'],['ref','Referente','text'],
   ['email','Email','email'],['phone','Telefono','tel'],
-  ['vat','P. IVA o codice fiscale','text'],['addr','Indirizzo','text'],
+  ['vat','P. IVA o codice fiscale','text'],['addr','Indirizzo o sede','text'],
   ['subject','Oggetto del lavoro','text'],['start','Data di inizio','date'],
   ['notes','Note per il contratto','area']
 ];
 
 let clients = [];
 let query = '';
+let mcp = null;          // connettori Google, se disponibili in questa vista
+let syncState = 'local'; // local | on | err
+let syncMsg = '';
+const rowOf = {};        // id cliente -> riga nel foglio
+let nextRow = 2;
+
+/* ---------- dati ---------- */
 function seed(){
-  return [{id:'esempio', name:'Bottega Rossi', ref:'Marta Rossi', email:'marta@bottegarossi.it', phone:'+39 333 123 4567', vat:'IT01234567890', addr:'Via Roma 12, Milano', subject:'Gestione social e sito web', start:'2027-01-01', notes:'Due revisioni incluse per ogni consegna.', n:12, nextItem:3,
+  return [{id:'esempio', name:'Bottega Rossi', ref:'Marta Rossi', email:'marta@bottegarossi.it', phone:'+39 333 123 4567', vat:'IT01234567890', addr:'Via Roma 12, Milano', subject:'Gestione social e sito web', start:'2027-01-01', notes:'Due revisioni incluse per ogni consegna.', n:12, nextItem:3, status:'', sentAt:'', contractUrl:'',
     items:[{id:1,desc:'Gestione social mensile',qty:12,price:350},{id:2,desc:'Restyling sito web',qty:1,price:1800}]}];
 }
-function load(){
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(o)) { clients = o; return; } } catch(e) {}
-  clients = seed();
+function norm(c){
+  c.items = Array.isArray(c.items) ? c.items.map((it,i) => ({id: +it.id || i+1, desc: String(it.desc||''), qty: num(it.qty), price: num(it.price)})) : [];
+  c.n = Math.min(120, Math.max(1, Math.round(num(c.n)) || 1));
+  c.nextItem = Math.max(c.items.reduce((m,it) => Math.max(m,it.id), 0) + 1, +c.nextItem || 1);
+  ['name','ref','email','phone','vat','addr','subject','start','notes','status','sentAt','contractUrl','owner'].forEach(k => { c[k] = String(c[k] ?? ''); });
+  if (!c.owner) c.owner = TEAM[0];
+  return c;
 }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(clients)); } catch(e) {} }
+function loadLocal(){
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(o)) { clients = o.map(norm); return; } } catch(e) {}
+  clients = seed().map(norm);
+}
+function saveLocal(){ try { localStorage.setItem(KEY, JSON.stringify(clients)); } catch(e) {} }
 const total = c => c.items.reduce((s,it) => s + num(it.qty)*num(it.price), 0);
 const rata = c => c.n > 0 ? total(c)/c.n : 0;
+const locked = c => c.status === 'contratto';
 const initials = n => (String(n||'?').trim().split(/\s+/).slice(0,2).map(w => w[0]).join('') || '?').toUpperCase();
 const find = id => clients.find(c => c.id === id);
-const fmtDate = d => { if (!d) return ''; const t = new Date(d + 'T00:00'); return isNaN(t) ? d : t.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}); };
-const rateTxt = c => c.n + (c.n === 1 ? ' rata' : ' rate') + ' da ' + eur.format(rata(c));
+const fmtDate = d => { if (!d) return ''; const t = new Date(d + (d.length === 10 ? 'T00:00' : '')); return isNaN(t) ? d : t.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}); };
+const today = () => new Date().toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'});
+const rateTxt = c => c.n === 1 ? "un'unica soluzione" : c.n + ' rate da ' + euro(rata(c));
+const safeUrl = u => /^https:\/\//.test(u) ? u : '';
+
+/* ---------- numeri in lettere ---------- */
+const U = ['','uno','due','tre','quattro','cinque','sei','sette','otto','nove','dieci','undici','dodici','tredici','quattordici','quindici','sedici','diciassette','diciotto','diciannove'];
+const T = ['','','venti','trenta','quaranta','cinquanta','sessanta','settanta','ottanta','novanta'];
+function w100(n){ if (n < 20) return U[n]; const u = n % 10; let t = T[Math.floor(n/10)]; if (u === 1 || u === 8) t = t.slice(0,-1); return t + U[u]; }
+function w1000(n){ const h = Math.floor(n/100), r = n % 100; let hs = h === 0 ? '' : (h === 1 ? 'cento' : U[h] + 'cento'); if (h && Math.floor(r/10) === 8) hs = hs.slice(0,-1); return hs + w100(r); }
+function words(n){
+  if (n === 0) return 'zero';
+  const m = Math.floor(n/1e6), k = Math.floor(n/1000) % 1000, r = n % 1000;
+  let s = (m ? (m === 1 ? 'unmilione' : w1000(m) + 'milioni') : '') + (k ? (k === 1 ? 'mille' : w1000(k) + 'mila') : '') + w1000(r);
+  if (s.endsWith('tre') && s !== 'tre') s = s.slice(0,-3) + 'tré';
+  return s;
+}
+const inWords = x => { const c = Math.round(x*100); return words(Math.floor(c/100)) + '/' + String(c % 100).padStart(2,'0'); };
 
 /* ---------- testi ---------- */
 function quoteText(c){
-  const today = new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
-  const lines = c.items.map(it => '• ' + (it.desc || 'Voce') + ' — ' + numF.format(num(it.qty)) + ' × ' + eur.format(num(it.price)) + ' = ' + eur.format(num(it.qty)*num(it.price))).join('\n');
-  return 'PREVENTIVO\n' + today + '\n\nPer: ' + c.name + (c.ref ? ' (alla c.a. di ' + c.ref + ')' : '') + (c.subject ? '\nOggetto: ' + c.subject : '') +
-    '\n\n' + (lines || 'Nessuna voce') + '\n\nTotale: ' + eur.format(total(c)) + '\nPagamento: ' + rateTxt(c) + '\n\nImporti senza IVA.';
+  const lines = c.items.map(it => '• ' + (it.desc || 'Voce') + ' — ' + numF.format(num(it.qty)) + ' × ' + euro(num(it.price)) + ' = ' + euro(num(it.qty)*num(it.price))).join('\n');
+  return 'PREVENTIVO\n' + today() + '\n\nPer: ' + c.name + (c.ref ? ' (alla c.a. di ' + c.ref + ')' : '') + (c.subject ? '\nOggetto: ' + c.subject : '') +
+    '\n\n' + (lines || 'Nessuna voce') + '\n\nTotale: ' + euro(total(c)) + '\nPagamento: ' + rateTxt(c) + '\n\nImporti senza IVA.';
+}
+function committente(c){
+  return c.name + (c.vat ? ', P.IVA/C.F. ' + c.vat : '') + (c.addr ? ', con sede in ' + c.addr : '') + (c.ref ? ', nella persona di ' + c.ref : '');
+}
+function fills(c){
+  const its = c.items.length ? c.items : [{desc:'',qty:0,price:0}];
+  return {
+    DATA: today(), OGGETTO: c.subject || c.name, COMMITTENTE: committente(c),
+    ATTIVITA: its.map(it => it.desc || 'Voce').join('\n'),
+    DESCRIZIONE: its.map(it => numF.format(num(it.qty)) + ' × ' + euro(num(it.price))).join('\n'),
+    COSTO: its.map(it => euro(num(it.qty)*num(it.price))).join('\n'),
+    TOTALE: euro(total(c)), TOTALE_LETTERE: inWords(total(c)), PAGAMENTO: rateTxt(c),
+    NOTE: c.notes ? '\n\nCondizioni particolari: ' + c.notes : ''
+  };
 }
 function contractText(c){
-  return 'CONTRATTO DI PRESTAZIONE DI SERVIZI\n\nTra Piri Studio (il Fornitore)\ne ' + c.name + (c.vat ? ', P. IVA/C.F. ' + c.vat : '') + (c.addr ? ', con sede in ' + c.addr : '') + (c.ref ? ', nella persona di ' + c.ref : '') + ' (il Cliente).\n\n' +
-    '1. Oggetto\nIl Fornitore si impegna a svolgere per il Cliente: ' + (c.subject || 'le attività descritte nel preventivo') + '.\n\n' +
-    '2. Attività incluse\n' + (c.items.map(it => '• ' + (it.desc || 'Voce')).join('\n') || '• come da preventivo') + '\n\n' +
-    '3. Corrispettivo\nIl corrispettivo totale è di ' + eur.format(total(c)) + ', da pagare in ' + rateTxt(c) + '. Importi senza IVA.\n\n' +
-    '4. Decorrenza\n' + (c.start ? 'Il contratto decorre dal ' + fmtDate(c.start) + '.' : 'Il contratto decorre dalla firma.') + '\n\n' +
-    (c.notes ? '5. Condizioni particolari\n' + c.notes + '\n\n' : '') +
-    'Luogo e data ____________\n\nIl Fornitore ____________        Il Cliente ____________';
+  const f = fills(c);
+  const rows = c.items.map(it => '• ' + (it.desc || 'Voce') + ' — ' + numF.format(num(it.qty)) + ' × ' + euro(num(it.price)) + ' = ' + euro(num(it.qty)*num(it.price))).join('\n');
+  return 'CONTRATTO DI COLLABORAZIONE PROFESSIONALE\nData: ' + f.DATA + '\n\nOGGETTO:\n' + f.OGGETTO +
+    '\n\nParti:\nIl presente contratto è stipulato tra:\n' + f.COMMITTENTE + ' di seguito “Committente” e\nCatalano Matteo, P.IVA 01766080053, di seguito “Collaboratore”.' +
+    '\n\nArticolo 1 – Oggetto del contratto\nIl Collaboratore si impegna a svolgere, da remoto e con orari flessibili, nel rispetto delle scadenze e del piano editoriale concordato, le seguenti attività:\n' + (rows || '• come da preventivo') + '\nTotale: ' + f.TOTALE +
+    '\n\nArticolo 2 – Compenso e modalità di pagamento\nIl compenso complessivo è pari a ' + f.TOTALE + ' (' + f.TOTALE_LETTERE + '), da corrispondere in ' + f.PAGAMENTO + '.\nOgni pagamento avverrà previa emissione di regolare fattura o documento equipollente da parte del Collaboratore.' +
+    '\n\nArticolo 3 – Attività extra\nLe attività non previste dal presente contratto e richieste successivamente saranno oggetto di accordo e compenso separato, da definirsi per iscritto prima dell’esecuzione.' +
+    '\n\nArticolo 4 – Autonomia e responsabilità\nIl Collaboratore opera in autonomia, senza vincolo di subordinazione, con mezzi propri e sotto la propria responsabilità.\nIl presente contratto non costituisce rapporto di lavoro subordinato né collaborazione coordinata e continuativa.' + f.NOTE +
+    '\n\nPer accettazione firmare e inviare a:\nmatteocatalano@protonmail.com\n\nData: ' + f.DATA + '        Cliente: ____________________';
+}
+
+/* ---------- Google ---------- */
+function deep(o, key){
+  if (!o || typeof o !== 'object') return undefined;
+  if (key in o) return o[key];
+  for (const k in o) { const v = deep(o[k], key); if (v !== undefined) return v; }
+  return undefined;
+}
+function findBlob(r){
+  const blocks = (r && Array.isArray(r.content)) ? r.content : [];
+  for (const b of blocks) {
+    if (b && b.resource && typeof b.resource.blob === 'string') return b.resource.blob;
+    if (b && typeof b.blob === 'string') return b.blob;
+    if (b && typeof b.data === 'string' && /pdf/.test(b.mimeType || '')) return b.data;
+  }
+  const v = deep(r && r.structuredContent, 'content') || deep(r, 'blob');
+  return typeof v === 'string' && /^JVBER/.test(v) ? v : '';
+}
+async function call(server, tool, input){ const r = await mcp.callTool(server, tool, input); return r && r.payload !== undefined ? r.payload : r; }
+function errText(e){
+  const s = e && e.server ? e.server : 'Google';
+  switch (e && e.code) {
+    case 'needs_reauth': return 'Ricollega ' + s + ' nelle impostazioni dei connettori di Claude.';
+    case 'server_not_connected': case 'selection_required': return 'Aggiungi o scegli il connettore ' + s + ' nelle impostazioni di Claude.';
+    case 'not_in_manifest': case 'approval_required': case 'consent_required': return 'Serve il tuo permesso per usare ' + s + ' da questa pagina.';
+    case 'blocked_by_policy': return s + ' è bloccato dalle regole del tuo account.';
+    case 'server_unavailable': return s + ' non risponde in questo momento. Riprova tra poco.';
+    case 'tool_error': return s + ' ha risposto con un errore: ' + (e.message || '');
+    default: return 'Qualcosa non è andato con ' + s + '. ' + (e && e.message ? e.message : '');
+  }
+}
+function toRow(c){
+  const r = rowOf[c.id];
+  return [c.id, c.name, c.ref, c.email, c.phone, c.vat, c.addr, c.subject, c.start, c.notes,
+    JSON.stringify(c.items), c.n, Math.round(total(c)*100)/100, '=IF(L' + r + '=0,0,M' + r + '/L' + r + ')',
+    c.status === 'contratto' ? 'Contratto inviato' : c.status === 'preventivo' ? 'Preventivo inviato' : 'Bozza', c.sentAt, c.contractUrl, c.owner];
+}
+function fromRow(r){
+  const o = {}; COLS.forEach((k,i) => { o[k] = r[i] ?? ''; });
+  try { o.items = JSON.parse(o.items || '[]'); } catch(e) { o.items = []; }
+  o.status = /contratto/i.test(o.status) ? 'contratto' : /preventivo/i.test(o.status) ? 'preventivo' : '';
+  return norm(o);
+}
+const timers = {};
+function save(c){
+  saveLocal();
+  if (!mcp || !c) return;
+  clearTimeout(timers[c.id]);
+  timers[c.id] = setTimeout(() => push(c), 1200);
+}
+async function push(c){
+  if (!mcp) return;
+  if (!rowOf[c.id]) rowOf[c.id] = nextRow++;
+  const r = rowOf[c.id];
+  try {
+    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':R' + r, values: [toRow(c)]});
+    setSync('on', 'Salvato su Google Sheets');
+  } catch(e) { setSync('err', errText(e)); }
+}
+async function clearRow(id){
+  if (!mcp || !rowOf[id]) return;
+  const r = rowOf[id]; delete rowOf[id];
+  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':R' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
+}
+function setSync(state, msg){
+  syncState = state; syncMsg = msg;
+  const el = $('sync'); if (el) paintSync(el);
+}
+function paintSync(el){
+  el.className = 'sync' + (syncState === 'on' ? ' on' : syncState === 'err' ? ' err' : '');
+  el.innerHTML = '<i></i><span></span>';
+  el.lastChild.textContent = syncMsg || (syncState === 'local' ? 'Clienti salvati in questo browser' : '');
+}
+async function connect(){
+  try { mcp = window.claude && window.claude.use ? await window.claude.use('mcp') : null; } catch(e) { mcp = null; }
+  if (!mcp) { setSync('local', 'Clienti salvati in questo browser'); return; }
+  setSync('local', 'Collegamento a Google Sheets…');
+  try {
+    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:R'});
+    const vals = deep(p, 'values') || [];
+    const fromSheet = [];
+    vals.forEach((r,i) => { if (r && r[0]) { const c = fromRow(r); rowOf[c.id] = i + 2; fromSheet.push(c); } });
+    nextRow = vals.length + 2;
+    const mine = clients.filter(c => c.id !== 'esempio' && !rowOf[c.id]);
+    clients = fromSheet.concat(mine);
+    saveLocal();
+    mine.forEach(c => push(c));
+    setSync('on', 'Collegato a Google Sheets');
+    route();
+  } catch(e) { mcp = null; setSync('err', errText(e) + ' Per ora i clienti restano in questo browser.'); }
 }
 
 /* ---------- viste ---------- */
@@ -176,16 +350,19 @@ function route(){
   const c = h.startsWith('cliente-') ? find(h.slice(8)) : null;
   closeSheet();
   c ? renderClient(c) : renderHome();
-  window.scrollTo(0,0);
 }
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0,0); });
+
 function renderHome(){
   $('top').className = 'top';
   $('top').innerHTML = '<h1>Clienti</h1>';
   $('view').innerHTML =
+    '<p class="sync" id="sync"></p>' +
     '<label class="search">' + ICON.search + '<input id="q" type="search" placeholder="Cerca un cliente" aria-label="Cerca un cliente"></label>' +
     '<div class="list" id="list"></div>' +
-    '<p class="note">I clienti restano salvati in questo browser.</p>' +
+    (mcp ? '<p class="note"><a href="' + G.sheetUrl + '" style="color:var(--blue);font-weight:600">Apri il foglio clienti</a></p>' : '') +
     '<button class="fab" id="newBtn">' + ICON.plus + 'Nuovo cliente</button>';
+  paintSync($('sync'));
   $('q').value = query;
   $('q').addEventListener('input', e => { query = e.target.value; drawList(); });
   $('newBtn').addEventListener('click', () => clientForm(null));
@@ -197,27 +374,42 @@ function drawList(){
   const rows = clients.filter(c => !q || [c.name,c.ref,c.email].join(' ').toLowerCase().includes(q));
   $('list').innerHTML = rows.length ? rows.map(c =>
     '<button class="cl" data-id="' + esc(c.id) + '"><span class="av">' + esc(initials(c.name)) + '</span>' +
-    '<span><span class="n" style="display:block">' + esc(c.name || 'Senza nome') + '</span><span class="m" style="display:block">' + esc(c.ref || c.email || 'Nessun contatto') + '</span></span>' +
-    '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>').join('')
+    '<span><span class="n" style="display:block">' + esc(c.name || 'Senza nome') + '</span><span class="m" style="display:block">' + esc([c.ref || c.email, c.owner ? 'segue ' + c.owner : ''].filter(Boolean).join(' · ') || 'Nessun contatto') + '</span></span>' +
+    '<span class="side">' + (locked(c) ? '<span class="badge lock">Bloccata</span>' : c.status === 'preventivo' ? '<span class="badge">Preventivo inviato</span>' : '') + ICON.chev + '</span></button>').join('')
     : '<div class="empty"><b>' + (q ? 'Nessun risultato' : 'Nessun cliente') + '</b>' + (q ? 'Prova con un altro nome.' : 'Tocca «Nuovo cliente» per aggiungere il primo.') + '</div>';
 }
+
 function renderClient(c){
+  const L = locked(c);
   $('top').className = 'top sub';
-  $('top').innerHTML = '<button class="icon" id="back" aria-label="Torna ai clienti">' + ICON.back + '</button><h1>' + esc(c.name || 'Cliente') + '</h1><button class="icon txt" id="edit">Modifica</button>';
+  $('top').innerHTML = '<button class="icon" id="back" aria-label="Torna ai clienti">' + ICON.back + '</button><h1></h1>' + (L ? '' : '<button class="icon txt" id="edit">Modifica</button>');
+  $('top').querySelector('h1').textContent = c.name || 'Cliente';
   $('back').addEventListener('click', () => { location.hash = 'clienti'; });
-  $('edit').addEventListener('click', () => clientForm(c));
+  if (!L) $('edit').addEventListener('click', () => clientForm(c));
   const f = (l,v) => v ? '<div><span>' + l + '</span>' + esc(v) + '</div>' : '';
+  const link = safeUrl(c.contractUrl);
   $('view').innerHTML =
+    (L ? '<div class="lockbar"><div><b>Scheda bloccata</b>Contratto inviato' + (c.sentAt ? ' il ' + esc(fmtDate(c.sentAt)) : '') + '.' + (link ? ' <a href="' + esc(link) + '">Apri contratto</a>' : '') + '</div><button class="btn ghost" id="unlock">Sblocca</button></div>'
+       : c.status === 'preventivo' ? '<div class="lockbar"><div><b>Preventivo inviato</b>' + (c.sentAt ? 'Il ' + esc(fmtDate(c.sentAt)) + '. ' : '') + 'Quando invii il contratto la scheda si blocca.</div></div>' : '') +
     '<section class="card"><div class="who"><span class="av">' + esc(initials(c.name)) + '</span><div><div class="n">' + esc(c.name) + '</div><div class="m">' + esc(c.subject || 'Nessun oggetto indicato') + '</div></div></div>' +
-    '<div class="facts">' + f('Referente',c.ref) + f('Email',c.email) + f('Telefono',c.phone) + f('P. IVA / C.F.',c.vat) + f('Indirizzo',c.addr) + f('Inizio',fmtDate(c.start)) + '</div></section>' +
-    '<section class="card"><h2>Voci del preventivo</h2><div id="items"></div><button class="add" id="addItem">' + ICON.plus.replace('<svg','<svg width="18" height="18"') + 'Aggiungi voce</button>' +
+    '<div class="facts">' + f('Seguito da',c.owner) + f('Referente',c.ref) + f('Email',c.email) + f('Telefono',c.phone) + f('P. IVA / C.F.',c.vat) + f('Indirizzo',c.addr) + f('Inizio',fmtDate(c.start)) + '</div></section>' +
+    '<section class="card' + (L ? ' locked' : '') + '"><h2>Voci del preventivo</h2><div id="items"></div><button class="add" id="addItem">' + ICON.plus.replace('<svg','<svg width="18" height="18"') + 'Aggiungi voce</button>' +
     '<div class="rates"><span class="lab">Numero di rate</span><div class="step"><button id="minus" aria-label="Una rata in meno">−</button><input id="n" type="number" inputmode="numeric" min="1" max="120" aria-label="Numero di rate"><button id="plus" aria-label="Una rata in più">+</button></div></div></section>' +
     '<section class="result" aria-live="polite"><div class="cap">Totale</div><div class="big num" id="tot"></div><div class="rata"><span id="rlab"></span><b class="num" id="rval"></b></div></section>' +
-    '<button class="btn ghost wide gen" id="genBtn">Genera preventivo</button>' +
-    '<div class="actions"><div class="in-a"><button class="btn" id="sendQ">' + ICON.mail + 'Invia preventivo</button><button class="btn" id="sendC">' + ICON.mail + 'Invia contratto</button></div></div>';
+    '<button class="btn ghost wide gen" id="genBtn">' + (L ? 'Vedi contratto' : 'Genera preventivo') + '</button>' +
+    (L ? '' : '<div class="actions"><div class="in-a"><button class="btn" id="sendQ">' + ICON.mail + 'Invia preventivo</button><button class="btn" id="sendC">' + ICON.mail + 'Invia contratto</button></div></div>');
   $('n').value = c.n;
-  drawItems(c);
-  update(c);
+  drawItems(c, L);
+  update(c, true);
+  if (L) {
+    $('genBtn').addEventListener('click', () => docSheet(c,'c'));
+    $('unlock').addEventListener('click', e => {
+      const b = e.currentTarget;
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tocca di nuovo per sbloccare'; return; }
+      c.status = 'preventivo'; save(c); route();
+    });
+    return;
+  }
   const setN = v => { c.n = Math.min(120, Math.max(1, Math.round(v) || 1)); $('n').value = c.n; update(c); };
   $('n').addEventListener('change', e => setN(num(e.target.value)));
   $('n').addEventListener('input', e => { if (num(e.target.value) >= 1) { c.n = Math.min(120, Math.round(num(e.target.value))); update(c); } });
@@ -238,35 +430,39 @@ function renderClient(c){
   $('sendQ').addEventListener('click', () => sendSheet(c,'q'));
   $('sendC').addEventListener('click', () => sendSheet(c,'c'));
 }
-function drawItems(c){
+function drawItems(c, L){
+  const ro = L ? ' readonly' : '';
   $('items').innerHTML = c.items.length ? c.items.map(it =>
-    '<div class="item" data-id="' + it.id + '"><div class="desc"><input class="in" id="d' + it.id + '" data-f="desc" placeholder="Descrizione della voce" aria-label="Descrizione"><button class="del" data-del="' + it.id + '" aria-label="Rimuovi la voce">×</button></div>' +
-    '<div class="row"><label><span class="lab">Qtà</span><input class="in r" id="q' + it.id + '" data-f="qty" type="number" inputmode="decimal" step="any" min="0"></label>' +
-    '<label><span class="lab">Prezzo unitario</span><input class="in r" id="p' + it.id + '" data-f="price" type="number" inputmode="decimal" step="any"></label>' +
+    '<div class="item" data-id="' + it.id + '"><div class="desc"><input class="in" id="d' + it.id + '" data-f="desc" placeholder="Descrizione della voce" aria-label="Descrizione"' + ro + '><button class="del" data-del="' + it.id + '" aria-label="Rimuovi la voce">×</button></div>' +
+    '<div class="row"><label><span class="lab">Qtà</span><input class="in r" id="q' + it.id + '" data-f="qty" type="number" inputmode="decimal" step="any" min="0"' + ro + '></label>' +
+    '<label><span class="lab">Prezzo unitario</span><input class="in r" id="p' + it.id + '" data-f="price" type="number" inputmode="decimal" step="any"' + ro + '></label>' +
     '<div><span class="lab" style="text-align:right">Importo</span><span class="amt" id="a' + it.id + '"></span></div></div></div>').join('')
     : '<p class="hint" style="margin:0">Nessuna voce. Aggiungi la prima.</p>';
   c.items.forEach(it => { $('d'+it.id).value = it.desc; $('q'+it.id).value = it.qty; $('p'+it.id).value = it.price; });
+  if (L) $('n').readOnly = true;
 }
-function update(c){
+function update(c, noSave){
   c.items.forEach(it => { const a = $('a'+it.id); if (a) a.textContent = eur.format(num(it.qty)*num(it.price)); });
   $('tot').textContent = eur.format(total(c));
-  $('rlab').textContent = c.n === 1 ? 'In un\'unica rata' : 'In ' + c.n + ' rate da';
+  $('rlab').textContent = c.n === 1 ? "In un'unica rata" : 'In ' + c.n + ' rate da';
   $('rval').textContent = eur.format(rata(c));
-  save();
+  if (!noSave) save(c);
 }
 
 /* ---------- fogli ---------- */
 let lastFocus = null;
 function openSheet(title, body){
   lastFocus = document.activeElement;
-  $('sheet').innerHTML = '<div class="grab"></div><div class="sh"><h2 id="shT">' + esc(title) + '</h2><button class="icon" id="shX" aria-label="Chiudi">' + ICON.close + '</button></div>' + body;
+  $('sheet').innerHTML = '<div class="grab"></div><div class="sh"><h2 id="shT"></h2><button class="icon" id="shX" aria-label="Chiudi">' + ICON.close + '</button></div>' + body;
+  $('shT').textContent = title;
   $('sheet').setAttribute('aria-labelledby','shT');
   $('ov').hidden = false; document.body.style.overflow = 'hidden';
   $('shX').addEventListener('click', closeSheet);
   const first = $('sheet').querySelector('input,textarea,.btn'); if (first) first.focus();
 }
+let busy = false;
 function closeSheet(){
-  if ($('ov').hidden) return;
+  if ($('ov').hidden || busy) return;
   $('ov').hidden = true; document.body.style.overflow = '';
   if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
 }
@@ -278,58 +474,139 @@ function clientForm(c){
   const d = c || {};
   const fld = ([k,l,t]) => '<label><span class="lab">' + l + '</span>' + (t === 'area'
     ? '<textarea class="in" id="f_' + k + '"></textarea>'
-    : '<input class="in" id="f_' + k + '" type="' + t + '"' + (k === 'name' ? ' required' : '') + '>') + '</label>';
-  const pairs = [];
-  for (let i = 0; i < FIELDS.length; i++) {
-    const f = FIELDS[i];
-    if (f[2] !== 'area' && FIELDS[i+1] && FIELDS[i+1][2] !== 'area' && f[0] !== 'name') { pairs.push('<div class="two">' + fld(f) + fld(FIELDS[i+1]) + '</div>'); i++; }
-    else pairs.push(fld(f));
-  }
+    : t === 'select' ? '<select class="in" id="f_' + k + '">' + TEAM.map(n => '<option>' + esc(n) + '</option>').join('') + '</select>'
+    : '<input class="in" id="f_' + k + '" type="' + t + '">') + '</label>';
   openSheet(isNew ? 'Nuovo cliente' : 'Modifica cliente',
-    '<form class="form" id="cf" novalidate>' + pairs.join('') + '<p class="hint" id="ferr" hidden>Inserisci almeno il nome del cliente.</p>' +
+    '<form class="form" id="cf" novalidate>' + FIELDS.map(fld).join('') + '<p class="hint" id="ferr" hidden>Inserisci almeno il nome del cliente.</p>' +
     '<div class="btns"><button class="btn" type="submit">' + (isNew ? 'Crea cliente' : 'Salva') + '</button>' +
     (isNew ? '' : '<button class="btn danger" type="button" id="delC">Elimina cliente</button>') + '</div></form>');
-  FIELDS.forEach(([k]) => { $('f_'+k).value = d[k] || ''; });
+  FIELDS.forEach(([k]) => { $('f_'+k).value = d[k] || (k === 'owner' ? TEAM[0] : ''); });
   $('cf').addEventListener('submit', e => {
     e.preventDefault();
     const v = {}; FIELDS.forEach(([k]) => { v[k] = $('f_'+k).value.trim(); });
     if (!v.name) { $('ferr').hidden = false; $('f_name').focus(); return; }
     if (isNew) {
-      const nc = Object.assign({id:'c' + Date.now().toString(36), n:12, nextItem:2, items:[{id:1, desc:v.subject || '', qty:1, price:0}]}, v);
-      clients.unshift(nc); save(); location.hash = 'cliente-' + nc.id;
-    } else { Object.assign(c, v); save(); route(); }
+      const nc = norm(Object.assign({id:'c' + Date.now().toString(36), n:12, nextItem:2, status:'', items:[{id:1, desc:v.subject || '', qty:1, price:0}]}, v));
+      clients.unshift(nc); save(nc); location.hash = 'cliente-' + nc.id;
+    } else { Object.assign(c, v); save(c); route(); }
   });
   if (!isNew) {
     $('delC').addEventListener('click', e => {
       const b = e.currentTarget;
-      if (b.dataset.armed) { clients = clients.filter(x => x !== c); save(); location.hash = 'clienti'; return; }
+      if (b.dataset.armed) { clients = clients.filter(x => x !== c); saveLocal(); clearRow(c.id); location.hash = 'clienti'; return; }
       b.dataset.armed = '1'; b.textContent = 'Tocca di nuovo per eliminare';
     });
   }
 }
 function docSheet(c, kind){
   const txt = kind === 'q' ? quoteText(c) : contractText(c);
+  const L = locked(c);
   openSheet(kind === 'q' ? 'Preventivo' : 'Contratto',
-    '<div class="doc">' + esc(txt) + '</div>' + (kind === 'c' ? '<p class="hint" style="margin-top:10px">Testo di esempio, da sostituire con il tuo contratto.</p>' : '') +
-    '<div class="btns"><button class="btn" id="goSend">' + ICON.mail + 'Invia ' + (kind === 'q' ? 'preventivo' : 'contratto') + '</button><button class="btn ghost" id="cp">Copia testo</button></div>');
-  $('goSend').addEventListener('click', () => sendSheet(c, kind));
+    '<div class="doc"></div>' + (kind === 'c' ? '<p class="hint" style="margin-top:10px">Anteprima. Il contratto vero viene creato dal tuo modello su Google Drive.</p>' : '') +
+    '<div class="btns">' + (L ? '' : '<button class="btn" id="goSend">' + ICON.mail + 'Invia ' + (kind === 'q' ? 'preventivo' : 'contratto') + '</button>') + '<button class="btn ghost" id="cp">Copia testo</button></div>');
+  $('sheet').querySelector('.doc').textContent = txt;
+  if (!L) $('goSend').addEventListener('click', () => sendSheet(c, kind));
   $('cp').addEventListener('click', e => copy(e.currentTarget, txt));
 }
+
 function sendSheet(c, kind){
   const isQ = kind === 'q';
+  const what = isQ ? 'il preventivo' : 'il contratto';
+  const whatDi = isQ ? 'del preventivo' : 'del contratto';
   const subj = (isQ ? 'Preventivo' : 'Contratto') + ' — ' + (c.subject || c.name);
-  const body = 'Buongiorno' + (c.ref ? ' ' + c.ref : '') + ',\n\nle invio ' + (isQ ? 'il preventivo' : 'il contratto') + ' come concordato.\n\n' + (isQ ? quoteText(c) : contractText(c)) + '\n\nResto a disposizione.\nPiri Studio';
+  const body = 'Buongiorno' + (c.ref ? ' ' + c.ref : '') + ',\n\n' +
+    (isQ ? 'le invio il preventivo come concordato.\n\n' + quoteText(c)
+         : 'le invio in allegato il contratto di collaborazione per ' + (c.subject || 'il lavoro concordato') + '.\nTotale ' + euro(total(c)) + ', da corrispondere in ' + rateTxt(c) + '.\n\nPer accettazione lo firmi e me lo rimandi.') +
+    '\n\nResto a disposizione.\nMatteo Catalano';
   openSheet(isQ ? 'Invia preventivo' : 'Invia contratto',
     '<div class="form"><label><span class="lab">A</span><input class="in" id="s_to" type="email" placeholder="Email del cliente"></label>' +
     '<label><span class="lab">Oggetto</span><input class="in" id="s_sub"></label>' +
-    '<label><span class="lab">Messaggio</span><textarea class="in" id="s_body" style="min-height:260px"></textarea></label></div>' +
-    '<p class="hint" style="margin-top:10px">L\'invio automatico dall\'app non è ancora collegato. Per ora il messaggio si apre nella tua app di posta, oppure puoi copiarlo.</p>' +
-    '<div class="btns"><a class="btn" id="mailto" href="#">' + ICON.mail + 'Apri nella mail</a><button class="btn ghost" id="cp2">Copia messaggio</button><button class="btn ghost" id="seeDoc">Vedi ' + (isQ ? 'preventivo' : 'contratto') + '</button></div>');
+    '<label><span class="lab">Messaggio</span><textarea class="in" id="s_body" style="min-height:220px"></textarea></label></div>' +
+    (isQ ? '' : '<p class="hint" style="margin-top:10px">' + (mcp ? 'Il contratto viene creato dal tuo modello su Drive, compilato con i dati del cliente e allegato in PDF.' : 'Allega il contratto alla mail prima di inviarla.') + '</p>') +
+    '<div class="btns" id="sbtns">' + (mcp
+      ? '<button class="btn" id="go">' + ICON.mail + 'Invia ' + (isQ ? 'preventivo' : 'contratto') + '</button>'
+      : '<a class="btn" id="mailto" href="#">' + ICON.mail + 'Apri nella mail</a><button class="btn ghost" id="cp2">Copia messaggio</button>') + '</div>' +
+    '<div id="conf"></div>');
   $('s_to').value = c.email || ''; $('s_sub').value = subj; $('s_body').value = body;
-  const sync = () => { $('mailto').href = 'mailto:' + encodeURIComponent($('s_to').value.trim()).replace(/%40/g,'@') + '?subject=' + encodeURIComponent($('s_sub').value) + '&body=' + encodeURIComponent($('s_body').value); };
-  ['s_to','s_sub','s_body'].forEach(id => $(id).addEventListener('input', sync)); sync();
-  $('cp2').addEventListener('click', e => copy(e.currentTarget, 'A: ' + $('s_to').value + '\nOggetto: ' + $('s_sub').value + '\n\n' + $('s_body').value));
-  $('seeDoc').addEventListener('click', () => docSheet(c, kind));
+  const vals = () => ({to: $('s_to').value.trim(), subject: $('s_sub').value, body: $('s_body').value});
+  if (mcp) {
+    $('go').addEventListener('click', () => {
+      const v = vals();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.to)) { showMsg('Inserisci un indirizzo email valido.', true); return; }
+      confirmBox('Confermi l\'invio ' + whatDi + ' a ' + v.to + '?' + (isQ ? '' : ' Dopo l\'invio la scheda viene bloccata.'), 'Sì, invia', () => doSend(c, kind, v));
+    });
+  } else {
+    const sync = () => { const v = vals(); $('mailto').href = 'mailto:' + encodeURIComponent(v.to).replace(/%40/g,'@') + '?subject=' + encodeURIComponent(v.subject) + '&body=' + encodeURIComponent(v.body); };
+    ['s_to','s_sub','s_body'].forEach(id => $(id).addEventListener('input', sync)); sync();
+    $('cp2').addEventListener('click', e => { const v = vals(); copy(e.currentTarget, 'A: ' + v.to + '\nOggetto: ' + v.subject + '\n\n' + v.body); });
+    $('mailto').addEventListener('click', () => setTimeout(() =>
+      confirmBox('Hai inviato ' + what + ' a ' + (vals().to || 'il cliente') + '?' + (isQ ? '' : ' Confermando la scheda viene bloccata.'), 'Sì, inviato', () => markSent(c, kind, '')), 400));
+  }
+}
+function confirmBox(text, yes, onYes){
+  $('conf').innerHTML = '<div class="confirm" role="alertdialog" aria-live="assertive"><p></p><div class="two"><button class="btn ghost" id="cNo">Annulla</button><button class="btn" id="cYes"></button></div></div>';
+  $('conf').querySelector('p').textContent = text;
+  $('cYes').textContent = yes;
+  $('cNo').addEventListener('click', () => { $('conf').innerHTML = ''; });
+  $('cYes').addEventListener('click', onYes);
+  $('cYes').focus();
+  $('conf').scrollIntoView({block:'nearest'});
+}
+function showMsg(t, err){
+  $('conf').innerHTML = '<p class="msg' + (err ? ' err' : '') + '"></p>';
+  $('conf').firstChild.textContent = t;
+}
+function steps(list, at){
+  $('conf').innerHTML = '<ul class="steps">' + list.map((s,i) => '<li class="' + (i < at ? 'done' : i === at ? 'now' : '') + '"></li>').join('') + '</ul>';
+  $('conf').querySelectorAll('li').forEach((li,i) => { li.textContent = list[i]; });
+}
+async function doSend(c, kind, v){
+  busy = true;
+  ['s_to','s_sub','s_body'].forEach(id => { $(id).readOnly = true; });
+  $('go').disabled = true;
+  const isQ = kind === 'q';
+  const list = isQ ? ['Invio della mail'] : ['Creo il contratto dal modello', 'Compilo i dati del cliente', 'Preparo il PDF', 'Invio della mail'];
+  let at = 0, url = '';
+  try {
+    let attachments;
+    if (!isQ) {
+      steps(list, at);
+      const copyRes = await call('Google Drive', 'copy_file', {fileId: G.template, parentId: G.folder, title: 'Contratto – ' + c.name + ' – ' + today().replace(/\//g,'-')});
+      const docId = deep(copyRes, 'id');
+      url = deep(copyRes, 'viewUrl') || (docId ? 'https://docs.google.com/document/d/' + docId + '/edit' : '');
+      if (!docId) throw {code:'tool_error', server:'Google Drive', message:'non ho ricevuto il documento creato.'};
+      c.contractUrl = safeUrl(url);
+      steps(list, ++at);
+      const f = fills(c);
+      await call('Google Docs', 'update_doc', {documentId: docId, requests: Object.keys(f).map(k => ({replaceAllText: {containsText: {text: '{{' + k + '}}', matchCase: true}, replaceText: f[k]}}))});
+      steps(list, ++at);
+      const pdfRes = await mcp.callTool('Google Drive', 'download_file_content', {fileId: docId, exportMimeType: 'application/pdf'});
+      const b64 = findBlob(pdfRes);
+      if (!b64 || typeof b64 !== 'string') throw {code:'tool_error', server:'Google Drive', message:'non sono riuscito a esportare il PDF.'};
+      attachments = [{content: b64, filename: 'Contratto ' + c.name.replace(/[\\/:*?"<>|]/g,'') + '.pdf', mimeType: 'application/pdf'}];
+      steps(list, ++at);
+    } else steps(list, 0);
+    const msg = {to: [v.to], subject: v.subject, body: v.body};
+    if (attachments) msg.attachments = attachments;
+    await call('Gmail', 'send_message', msg);
+    busy = false;
+    markSent(c, kind, url);
+  } catch(e) {
+    busy = false;
+    ['s_to','s_sub','s_body'].forEach(id => { const el = $(id); if (el) el.readOnly = false; });
+    if ($('go')) $('go').disabled = false;
+    const amb = e && (e.code === 'server_unavailable' || e.code === 'upstream_error') && list[at] === 'Invio della mail';
+    showMsg('Non inviato. ' + errText(e) + (amb ? ' Controlla in Gmail tra gli inviati prima di riprovare.' : '') + (url ? ' Il contratto è già stato creato nella cartella Contratti.' : ''), true);
+    if (url) save(c);
+  }
+}
+function markSent(c, kind, url){
+  c.status = kind === 'c' ? 'contratto' : (c.status === 'contratto' ? 'contratto' : 'preventivo');
+  c.sentAt = new Date().toISOString().slice(0,10);
+  if (url) c.contractUrl = safeUrl(url);
+  save(c);
+  closeSheet();
+  route();
 }
 function copy(btn, text){
   const lab = btn.textContent;
@@ -337,9 +614,9 @@ function copy(btn, text){
   try { navigator.clipboard.writeText(text).then(() => done('Copiato'), () => done('Copia non consentita')); } catch(e) { done('Copia non consentita'); }
 }
 
-window.addEventListener('hashchange', route);
-load();
+loadLocal();
 route();
+connect();
 }
 </script>
 </body>
