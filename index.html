@@ -129,6 +129,44 @@ button,input,textarea,select{font:inherit;color:inherit}
 .xrow label{font-weight:600}
 .money{display:flex;align-items:center;gap:6px;width:150px}
 .money span{color:var(--muted)}
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:14px;padding:4px;margin:0 0 14px}
+.tabs a{flex:1;text-align:center;padding:10px 0;border-radius:11px;font-weight:700;color:var(--muted);text-decoration:none;min-height:44px}
+.tabs a[aria-current]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.yr{display:flex;gap:6px}.yr .icon[disabled]{opacity:.4}
+.doclinks{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.doclinks a{color:var(--blue);font-weight:700;font-size:14.5px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.kpi span{display:block;font-size:13.5px;font-weight:600;color:var(--muted)}
+.kpi b{display:block;font-size:clamp(22px,6vw,28px);font-weight:800;margin:2px 0}
+.kpi small{font-size:12.5px;color:var(--muted)}
+.kpi.all{grid-column:1/-1;background:var(--blue);color:var(--blue-ink)}
+.kpi.all span,.kpi.all small{color:inherit;opacity:.85}
+.kpi.all b{font-size:clamp(34px,9vw,46px)}
+.kpi.ok b{color:var(--blue)}.kpi.wait b{color:var(--amber)}
+:root{--amber:light-dark(#C27803,#F2B24C);--amber-soft:light-dark(#FDF0D5,#3A2C12)}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:190px;align-items:end}
+.bcol{display:flex;flex-direction:column;align-items:center;height:100%;gap:4px}
+.bstack{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;border-radius:6px;overflow:hidden;background:var(--soft)}
+.bstack i{display:block;width:100%}
+.bstack .o,.legend .o{background:var(--blue)}.bstack .w,.legend .w{background:var(--amber)}
+.bl{font-size:12px;font-weight:700;color:var(--muted)}
+.bv{font-size:10.5px;color:var(--muted);min-height:14px}
+.legend{display:flex;gap:16px;margin:12px 0 0;font-size:13px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px}
+.grid-wrap{margin:0 -18px;padding:0 18px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mgrid{border-collapse:separate;border-spacing:3px;font-size:13px;min-width:720px}
+.mgrid th,.mgrid td{padding:8px 6px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mgrid thead th{font-size:12px;color:var(--muted);font-weight:700}
+.mgrid tbody th{text-align:left;position:sticky;left:0;background:var(--card);max-width:140px;overflow:hidden;text-overflow:ellipsis;z-index:1}
+.mgrid tbody th a{color:var(--ink);text-decoration:none;font-weight:700}
+.mgrid thead th:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1}
+.mgrid td{border-radius:6px;background:var(--soft)}
+.mgrid td.o{background:var(--blue-soft);color:var(--blue);font-weight:700}
+.mgrid td.w{background:var(--amber-soft);color:var(--amber);font-weight:700}
+.mgrid td.tot{background:transparent;font-weight:800}
+.mgrid tr.sum td,.mgrid tr.sum th{background:transparent;font-weight:800;border-top:1px solid var(--line)}
+@media(max-width:480px){.bv{display:none}}
 /* ricerca locale */
 .finder{background:var(--blue-soft);border-radius:16px;padding:14px;margin-bottom:4px}
 .finder .lab{color:var(--blue)}
@@ -179,9 +217,10 @@ const G = {
   sheet: '1AAiCitlu7AJ6i-qZF-3JqjuByDIaHOyZGAzYLeyyA8Q', tab: 'Clienti',
   sheetUrl: 'https://docs.google.com/spreadsheets/d/1AAiCitlu7AJ6i-qZF-3JqjuByDIaHOyZGAzYLeyyA8Q/edit',
   template: '1_PWGNtiFhm6DhPNCQYn9oiY5KlPr3jD9h8jLpQrIwmc',
-  folder: '1uw7GG4KODTTFAv8DRPUrdvN90UEtzPVV'
+  folder: '1uw7GG4KODTTFAv8DRPUrdvN90UEtzPVV',
+  quotes: '17-dloLqKJVL7dtlTT0FR3BycTCqGjljA'
 };
-const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','extras'];
+const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','extras','quoteUrl'];
 const TEAM = ['Matteo']; // chi segue i clienti: aggiungi qui altri nomi
 
 const ICON = {
@@ -228,7 +267,7 @@ function norm(c){
   c.extras = Array.isArray(c.extras) && c.extras.length ? c.extras.map((x,i) => ({id: +x.id || i+1, desc: String(x.desc||''), price: num(x.price)})) : DEFAULT_EXTRAS.map(x => Object.assign({}, x));
   c.n = Math.min(120, Math.max(1, Math.round(num(c.n)) || 1));
   c.nextItem = Math.max(c.items.reduce((m,it) => Math.max(m,it.id), 0) + 1, +c.nextItem || 1);
-  ['name','ref','email','phone','vat','addr','subject','start','notes','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end'].forEach(k => { c[k] = String(c[k] ?? ''); });
+  ['name','ref','email','phone','vat','addr','subject','start','notes','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','quoteUrl'].forEach(k => { c[k] = String(c[k] ?? ''); });
   if (!c.owner) c.owner = TEAM[0];
   return c;
 }
@@ -284,6 +323,18 @@ function extrasTxt(c){
   const xs = c.extras.filter(x => x.desc);
   if (!xs.length) return '';
   return 'Costi a carico del cliente, non inclusi nel totale: ' + xs.map(x => x.desc.toLowerCase() + (x.price > 0 ? ' (' + euro(x.price) + ')' : '')).join(', ') + '.';
+}
+function quoteHtml(c){
+  const e = esc;
+  const rows = c.items.map(it => '<tr><td>' + e(itemName(it)) + '</td><td>' + e(it.once ? 'Una tantum' : numF.format(num(it.qty)) + ' × ' + euro(num(it.price))) + '</td><td style="text-align:right">' + e(euro(amount(it))) + '</td></tr>').join('');
+  return '<html><body style="font-family:Arial">' +
+    '<h1>Preventivo</h1><p>' + e(today()) + '</p>' +
+    '<p><b>Per:</b> ' + e(committente(c)) + (c.subject ? '<br><b>Oggetto:</b> ' + e(c.subject) : '') + '</p>' +
+    '<table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr><th align="left">Voce</th><th align="left">Dettaglio</th><th align="right">Importo</th></tr>' + rows +
+    '<tr><td colspan="2"><b>Totale</b></td><td style="text-align:right"><b>' + e(euro(total(c))) + '</b></td></tr></table>' +
+    '<p><b>Pagamento:</b> ' + e(rateTxt(c)) + '</p><p>Importi senza IVA.</p>' +
+    (extrasTxt(c) ? '<p>' + e(extrasTxt(c)) + '</p>' : '') +
+    '<p>Catalano Matteo, P.IVA 01766080053<br>matteocatalano@protonmail.com</p></body></html>';
 }
 function committente(c){
   return c.name + (c.vat ? ', P.IVA/C.F. ' + c.vat : '') + (c.addr ? ', con sede in ' + c.addr : '') + (c.ref ? ', nella persona di ' + c.ref : '');
@@ -345,7 +396,7 @@ function toRow(c){
   const r = rowOf[c.id];
   return [c.id, c.name, c.ref, c.email, c.phone, c.vat, c.addr, c.subject, c.start, c.notes,
     JSON.stringify(c.items), c.n, Math.round(total(c)*100)/100, Math.round(rata(c)*100)/100,
-    c.status === 'confermato' ? 'In lavorazione' : c.status === 'contratto' ? 'Contratto inviato' : c.status === 'preventivo' ? 'Preventivo inviato' : 'In elaborazione', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone, c.sdi, c.pec, c.confirmedAt, c.end, JSON.stringify(c.extras)];
+    c.status === 'confermato' ? 'In lavorazione' : c.status === 'contratto' ? 'Contratto inviato' : c.status === 'preventivo' ? 'Preventivo inviato' : 'In elaborazione', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone, c.sdi, c.pec, c.confirmedAt, c.end, JSON.stringify(c.extras), c.quoteUrl];
 }
 function fromRow(r){
   const o = {}; COLS.forEach((k,i) => { o[k] = r[i] ?? ''; });
@@ -365,14 +416,14 @@ async function push(c){
   if (!rowOf[c.id]) rowOf[c.id] = nextRow++;
   const r = rowOf[c.id];
   try {
-    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':Y' + r, values: [toRow(c)]});
+    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':Z' + r, values: [toRow(c)]});
     setSync('on', 'Salvato su Google Sheets');
   } catch(e) { setSync('err', errText(e)); }
 }
 async function clearRow(id){
   if (!mcp || !rowOf[id]) return;
   const r = rowOf[id]; delete rowOf[id];
-  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':Y' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
+  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':Z' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
 }
 function setSync(state, msg){
   syncState = state; syncMsg = msg;
@@ -388,7 +439,7 @@ async function connect(){
   if (!mcp) { setSync('local', 'Clienti salvati in questo browser'); return; }
   setSync('local', 'Collegamento a Google Sheets…');
   try {
-    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:Y'});
+    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:Z'});
     const vals = deep(p, 'values') || [];
     const fromSheet = [];
     vals.forEach((r,i) => { if (r && r[0]) { const c = fromRow(r); rowOf[c.id] = i + 2; fromSheet.push(c); } });
@@ -407,14 +458,14 @@ function route(){
   const h = location.hash.slice(1);
   const c = h.startsWith('cliente-') ? find(h.slice(8)) : null;
   closeSheet();
-  c ? renderClient(c) : renderHome();
+  if (c) renderClient(c); else if (h === 'bilancio') renderBalance(); else renderHome();
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0,0); });
 
 function renderHome(){
   $('top').className = 'top';
   $('top').innerHTML = '<h1>Clienti</h1>';
-  $('view').innerHTML =
+  $('view').innerHTML = navTabs('clienti') +
     '<p class="sync" id="sync"></p>' +
     '<label class="search">' + ICON.search + '<input id="q" type="search" placeholder="Cerca un cliente" aria-label="Cerca un cliente"></label>' +
     '<div class="list" id="list"></div>' +
@@ -426,6 +477,56 @@ function renderHome(){
   $('newBtn').addEventListener('click', () => clientForm(null));
   $('list').addEventListener('click', e => { const b = e.target.closest('.cl'); if (b) location.hash = 'cliente-' + b.dataset.id; });
   drawList();
+}
+function navTabs(cur){
+  return '<nav class="tabs" aria-label="Sezioni"><a href="#clienti"' + (cur === 'clienti' ? ' aria-current="page"' : '') + '>Clienti</a><a href="#bilancio"' + (cur === 'bilancio' ? ' aria-current="page"' : '') + '>Bilancio</a></nav>';
+}
+/* ---------- bilancio ---------- */
+const FIRST_YEAR = 2027;
+let yearSel = Math.max(FIRST_YEAR, new Date().getFullYear());
+const MONTHS = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+const eur0 = new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0,useGrouping:'always'});
+const n0 = new Intl.NumberFormat('it-IT',{maximumFractionDigits:0,useGrouping:'always'});
+function monthsFor(c, Y){
+  const arr = Array(12).fill(0);
+  const st = /^\d{4}-\d{2}/.test(c.start) ? c.start : FIRST_YEAR + '-01-01';
+  const y0 = +st.slice(0,4), m0 = +st.slice(5,7) - 1;
+  const r = rata(c);
+  if (recurTot(c) > 0) for (let k = 0; k < c.n; k++) { const mm = m0 + k, yy = y0 + Math.floor(mm/12); if (yy === Y) arr[mm % 12] += r; }
+  if (y0 === Y) arr[m0] += onceTot(c);
+  return arr;
+}
+function renderBalance(){
+  $('top').className = 'top';
+  $('top').innerHTML = '<h1>Bilancio ' + yearSel + '</h1><div class="yr"><button class="icon" id="yPrev" aria-label="Anno precedente"' + (yearSel <= FIRST_YEAR ? ' disabled' : '') + '>' + ICON.back + '</button><button class="icon" id="yNext" aria-label="Anno successivo">' + ICON.chev + '</button></div>';
+  const Y = yearSel;
+  const rows = clients.filter(c => group(c) !== 'elab').map(c => ({c, ok: group(c) === 'lav', m: monthsFor(c, Y)})).map(r => Object.assign(r, {t: r.m.reduce((a,b) => a+b, 0)})).filter(r => r.t > 0)
+    .sort((a,b) => (b.ok - a.ok) || (b.t - a.t));
+  const sum = f => rows.filter(f).reduce((a,r) => a + r.t, 0);
+  const ok = sum(r => r.ok), wait = sum(r => !r.ok), all = ok + wait;
+  const mOk = Array(12).fill(0), mWait = Array(12).fill(0);
+  rows.forEach(r => r.m.forEach((v,i) => { (r.ok ? mOk : mWait)[i] += v; }));
+  const peak = Math.max(1, ...mOk.map((v,i) => v + mWait[i]));
+  const nElab = clients.filter(c => group(c) === 'elab').length;
+  const nOk = rows.filter(r => r.ok).length, nWait = rows.length - nOk;
+  $('view').innerHTML = navTabs('bilancio') +
+    '<section class="kpis">' +
+      '<div class="kpi all"><span>In prospettiva</span><b class="num">' + eur0.format(all) + '</b><small>' + (all ? eur0.format(all/12) + ' al mese in media' : 'Nessun incasso previsto') + '</small></div>' +
+      '<div class="kpi ok"><span>Confermato</span><b class="num">' + eur0.format(ok) + '</b><small>' + nOk + (nOk === 1 ? ' cliente' : ' clienti') + ' in lavorazione</small></div>' +
+      '<div class="kpi wait"><span>In conferma</span><b class="num">' + eur0.format(wait) + '</b><small>' + nWait + (nWait === 1 ? ' cliente' : ' clienti') + ' da confermare</small></div>' +
+    '</section>' +
+    '<section class="card"><h2>Mese per mese</h2><div class="bars" role="img" aria-label="Incassi previsti per mese, confermati e in conferma">' +
+      MONTHS.map((mn,i) => '<div class="bcol"><div class="bstack"><i class="w" style="height:' + (mWait[i]/peak*100).toFixed(2) + '%"></i><i class="o" style="height:' + (mOk[i]/peak*100).toFixed(2) + '%"></i></div><span class="bl">' + mn[0] + '</span><span class="bv num">' + (mOk[i] + mWait[i] ? n0.format(mOk[i] + mWait[i]) : '') + '</span></div>').join('') +
+    '</div><p class="legend"><span><i class="o"></i>Confermato</span><span><i class="w"></i>In conferma</span></p></section>' +
+    '<section class="card"><h2>Clienti e mesi</h2>' + (rows.length
+      ? '<div class="scroll grid-wrap"><table class="mgrid"><thead><tr><th>Cliente</th>' + MONTHS.map(m => '<th>' + m + '</th>').join('') + '<th>Totale</th></tr></thead><tbody>' +
+        rows.map(r => '<tr><th><a href="#cliente-' + esc(r.c.id) + '">' + esc(r.c.name) + '</a></th>' + r.m.map(v => '<td class="' + (v ? (r.ok ? 'o' : 'w') : '') + '">' + (v ? n0.format(v) : '') + '</td>').join('') + '<td class="tot num">' + n0.format(r.t) + '</td></tr>').join('') +
+        '<tr class="sum"><th>Totale</th>' + MONTHS.map((m,i) => '<td>' + (mOk[i] + mWait[i] ? n0.format(mOk[i] + mWait[i]) : '') + '</td>').join('') + '<td class="tot num">' + n0.format(all) + '</td></tr></tbody></table></div>'
+      : '<p class="hint" style="margin:0">Nessun cliente confermato o da confermare con incassi nel ' + Y + '.</p>') +
+    '<p class="hint" style="margin:12px 0 0">Importi in euro senza IVA. Le rate partono dalla data di inizio del cliente, o da gennaio ' + FIRST_YEAR + ' se non è indicata.' + (nElab ? ' ' + nElab + (nElab === 1 ? ' cliente in elaborazione non è contato.' : ' clienti in elaborazione non sono contati.') : '') + '</p></section>' +
+    (mcp ? '<p class="note"><a href="' + G.sheetUrl + '" style="color:var(--blue);font-weight:600">Apri il foglio clienti</a></p>' : '');
+  $('yPrev').addEventListener('click', () => { if (yearSel > FIRST_YEAR) { yearSel--; renderBalance(); } });
+  $('yNext').addEventListener('click', () => { yearSel++; renderBalance(); });
 }
 function drawList(){
   const q = query.trim().toLowerCase();
@@ -461,7 +562,7 @@ function renderClient(c){
   $('back').addEventListener('click', () => { location.hash = 'clienti'; });
   if (!L) $('edit').addEventListener('click', () => clientForm(c));
   const f = (l,v) => v ? '<div><span>' + l + '</span>' + esc(v) + '</div>' : '';
-  const link = safeUrl(c.contractUrl);
+  const link = safeUrl(c.contractUrl), qlink = safeUrl(c.quoteUrl);
   $('view').innerHTML =
     (c.status === 'confermato'
        ? '<div class="lockbar"><div><b>In lavorazione</b>Confermato' + (c.confirmedAt ? ' il ' + esc(fmtDate(c.confirmedAt)) : '') + '.' + (link ? ' <a href="' + esc(link) + '">Apri contratto</a>' : '') + '</div>' +
@@ -471,7 +572,7 @@ function renderClient(c){
          '<div class="acts"><button class="btn" id="confirmBtn">Confermato</button>' + (L ? '<button class="btn ghost" id="unlock">Sblocca</button>' : '') + '</div></div>'
      : '') +
     '<section class="card"><div class="who"><span class="av">' + esc(initials(c.name)) + '</span><div><div class="n">' + esc(c.name) + '</div><div class="m">' + esc(c.subject || 'Nessun oggetto indicato') + '</div></div></div>' +
-    '<div class="facts">' + f('Seguito da',c.owner) + f('Referente',c.ref) + f('Tel. referente',c.refPhone) + f('Email',c.email) + f('Telefono locale',c.phone) + f('Sito',c.site) + f('P. IVA / C.F.',c.vat) + f('Indirizzo',c.addr) + f('SDI',c.sdi) + f('PEC',c.pec) + f('Inizio',fmtDate(c.start)) + '</div></section>' +
+    '<div class="facts">' + f('Seguito da',c.owner) + f('Referente',c.ref) + f('Tel. referente',c.refPhone) + f('Email',c.email) + f('Telefono locale',c.phone) + f('Sito',c.site) + f('P. IVA / C.F.',c.vat) + f('Indirizzo',c.addr) + f('SDI',c.sdi) + f('PEC',c.pec) + f('Inizio',fmtDate(c.start)) + '</div>' + (qlink || link ? '<p class="doclinks">' + (qlink ? '<a href="' + esc(qlink) + '">Preventivo su Drive</a>' : '') + (link ? '<a href="' + esc(link) + '">Contratto su Drive</a>' : '') + '</p>' : '') + '</section>' +
     '<section class="card' + (L ? ' locked' : '') + '"><h2>Gestione annua e servizi</h2><div id="items"></div><label class="addsel"><span class="mini">Aggiungi voce</span><select class="in" id="addKind"><option value="">+ Aggiungi voce…</option>' + ADDABLE.map(k => '<option value="' + k + '">' + KINDS[k] + '</option>').join('') + '</select></label>' +
     '<div class="rates"><span class="lab">Numero di rate</span><div class="step"><button id="minus" aria-label="Una rata in meno">−</button><input id="n" type="number" inputmode="numeric" min="1" max="120" aria-label="Numero di rate"><button id="plus" aria-label="Una rata in più">+</button></div></div></section>' +
     '<section class="result" aria-live="polite"><div class="cap">Fattura · Totale</div><div class="big num" id="tot"></div><div class="rata" id="rbox"><span id="rlab"></span><b class="num" id="rval"></b></div><div class="rata" id="obox"><span>Una tantum</span><b class="num" id="oval"></b></div></section>' +
@@ -733,7 +834,7 @@ async function doSend(c, kind, v){
   ['s_to','s_sub','s_body'].forEach(id => { $(id).readOnly = true; });
   $('go').disabled = true;
   const isQ = kind === 'q';
-  const list = isQ ? ['Invio della mail'] : ['Creo il contratto dal modello', 'Compilo i dati del cliente', 'Preparo il PDF', 'Invio della mail'];
+  const list = isQ ? ['Salvo il preventivo su Drive', 'Preparo il PDF', 'Invio della mail'] : ['Creo il contratto dal modello', 'Compilo i dati del cliente', 'Preparo il PDF', 'Invio della mail'];
   let at = 0, url = '';
   try {
     let attachments;
@@ -753,7 +854,19 @@ async function doSend(c, kind, v){
       if (!b64 || typeof b64 !== 'string') throw {code:'tool_error', server:'Google Drive', message:'non sono riuscito a esportare il PDF.'};
       attachments = [{content: b64, filename: 'Contratto ' + c.name.replace(/[\\/:*?"<>|]/g,'') + '.pdf', mimeType: 'application/pdf'}];
       steps(list, ++at);
-    } else steps(list, 0);
+    } else {
+      steps(list, at);
+      const res = await call('Google Drive', 'create_file', {title: 'Preventivo – ' + c.name + ' – ' + today().replace(/\//g,'-'), parentId: G.quotes, textContent: quoteHtml(c), contentMimeType: 'text/html'});
+      const docId = deep(res, 'id');
+      url = deep(res, 'viewUrl') || (docId ? 'https://docs.google.com/document/d/' + docId + '/edit' : '');
+      if (!docId) throw {code:'tool_error', server:'Google Drive', message:'non ho ricevuto il preventivo creato.'};
+      c.quoteUrl = safeUrl(url);
+      steps(list, ++at);
+      const pdfRes = await mcp.callTool('Google Drive', 'download_file_content', {fileId: docId, exportMimeType: 'application/pdf'});
+      const b64 = findBlob(pdfRes);
+      if (b64) attachments = [{content: b64, filename: 'Preventivo ' + c.name.replace(/[\\/:*?"<>|]/g,'') + '.pdf', mimeType: 'application/pdf'}];
+      steps(list, ++at);
+    }
     const msg = {to: [v.to], subject: v.subject, body: v.body};
     if (attachments) msg.attachments = attachments;
     await call('Gmail', 'send_message', msg);
@@ -764,14 +877,14 @@ async function doSend(c, kind, v){
     ['s_to','s_sub','s_body'].forEach(id => { const el = $(id); if (el) el.readOnly = false; });
     if ($('go')) $('go').disabled = false;
     const amb = e && (e.code === 'server_unavailable' || e.code === 'upstream_error') && list[at] === 'Invio della mail';
-    showMsg('Non inviato. ' + errText(e) + (amb ? ' Controlla in Gmail tra gli inviati prima di riprovare.' : '') + (url ? ' Il contratto è già stato creato nella cartella Contratti.' : ''), true);
+    showMsg('Non inviato. ' + errText(e) + (amb ? ' Controlla in Gmail tra gli inviati prima di riprovare.' : '') + (url ? (isQ ? ' Il preventivo è già stato salvato nella cartella Preventivi.' : ' Il contratto è già stato creato nella cartella Contratti.') : ''), true);
     if (url) save(c);
   }
 }
 function markSent(c, kind, url){
   c.status = kind === 'c' ? 'contratto' : (c.status === 'contratto' ? 'contratto' : 'preventivo');
   c.sentAt = new Date().toISOString().slice(0,10);
-  if (url) c.contractUrl = safeUrl(url);
+  if (url) { if (kind === 'q') c.quoteUrl = safeUrl(url); else c.contractUrl = safeUrl(url); }
   save(c);
   closeSheet();
   route();
