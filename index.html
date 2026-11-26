@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preventivatore collaborazione</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a sinistra il preventivo come foglio a righe con i risultati sotto, a destra i valori fiscali dei due, sempre in vista. Blu per la Francia, verde per l'Italia. */
+:root{
+  --bg:#F1F3F2; --surface:#FFFFFF; --ink:#141B18; --muted:#5A6862; --line:#D9DFDC;
+  --me:#2F4EA2; --him:#1C7A58; --tax-a:#8C9892; --tax-b:#BAC3BE; --vat:#C98A1B;
+  --font-display:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;
+  --font-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-num:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1412; --surface:#171E1B; --ink:#E9EFEC; --muted:#93A19A; --line:#2A3430;
+    --me:#86A0F0; --him:#4FC293; --tax-a:#5E6D66; --tax-b:#3B4741; --vat:#E0A84A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1412; --surface:#171E1B; --ink:#E9EFEC; --muted:#93A19A; --line:#2A3430;
+  --me:#86A0F0; --him:#4FC293; --tax-a:#5E6D66; --tax-b:#3B4741; --vat:#E0A84A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;padding:28px 16px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;gap:20px}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:-0.015em}
+h1{font-size:clamp(30px,5.5vw,46px);line-height:1.05;font-weight:700}
+h2{font-size:20px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+.lede{color:var(--muted);max-width:66ch;margin-top:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+:focus-visible{outline:2px solid var(--me);outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.main{display:grid;gap:20px;min-width:0}
+.aside{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;display:grid;gap:18px}
+.aside h2{font-size:18px}
+
+/* campi */
+.field{display:grid;gap:6px;align-content:start}
+.field > label:not(.check),.field > .lab{font-size:13px;font-weight:600;color:var(--muted)}
+.wrap{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
+.wrap:focus-within{border-color:var(--me);box-shadow:0 0 0 1px var(--me)}
+.wrap input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:16px;padding:9px 0;outline:0}
+.wrap .suf{color:var(--muted);font-family:var(--font-num);padding-left:8px}
+.wrap.off{opacity:.45}
+.hint{font-size:12.5px;color:var(--muted)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* voci */
+.items-head,.item{display:grid;grid-template-columns:minmax(0,2.4fr) 64px 104px 104px 108px 34px;gap:10px;align-items:center}
+.items-head{font-size:12.5px;font-weight:600;color:var(--muted);padding:0 0 8px;border-bottom:2px solid var(--ink)}
+.items-head .r{text-align:right}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}
+.item input,.item select{width:100%;min-width:0;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+.item input.n{font-family:var(--font-num);font-variant-numeric:tabular-nums;text-align:right}
+.item input:focus,.item select:focus{border-color:var(--me);outline:0;box-shadow:0 0 0 1px var(--me)}
+.item .amt{font-family:var(--font-num);font-variant-numeric:tabular-nums;text-align:right;font-weight:500}
+.mini{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.x{font:inherit;font-size:20px;line-height:1;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:7px;width:34px;height:34px;cursor:pointer}
+.x:hover{color:var(--ink);border-color:var(--line)}
+.empty{padding:18px 0;color:var(--muted)}
+.add{margin-top:14px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:transparent;border:1px dashed var(--muted);border-radius:8px;padding:8px 14px;cursor:pointer}
+.add:hover{border-color:var(--me);color:var(--me)}
+.sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-top:14px;margin-top:4px;border-top:2px solid var(--ink)}
+.sumrow .l{font-weight:600}
+.sumrow .v{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:26px;font-weight:600}
+.setup{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.setup .readout{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:20px;font-weight:600;padding:7px 0}
+
+/* risultato */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:end}
+.hero .cap{font-size:13px;font-weight:600;color:var(--muted)}
+.hero .big{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-weight:600;font-size:clamp(40px,7vw,68px);line-height:1;letter-spacing:-0.03em;margin-top:6px;color:var(--me)}
+.hero .sub{margin-top:10px;color:var(--muted)}
+.tiles{display:grid}
+.tile{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.tile:last-child{border-bottom:0}
+.tile .t-l{font-size:14px;color:var(--muted)}
+.tile .t-v{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:600;text-align:right}
+.tile .t-p{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+.round{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted)}
+.round b{color:var(--ink);font-weight:600}
+.vatalt{margin-top:10px;font-size:14px;color:var(--muted)}
+.vatalt b{color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--me)}
+.warn{padding:12px 14px;border:1px solid var(--vat);border-radius:8px;font-size:14px;margin-top:14px}
+
+/* barra */
+.bar{display:flex;height:32px;border-radius:6px;overflow:hidden;background:var(--bg);border:1px solid var(--line);margin:14px 0 16px}
+.seg{height:100%;min-width:0;transition:width .25s ease}
+.s-me{background:var(--me)}.s-him{background:var(--him)}.s-tb{background:var(--tax-b)}.s-ta{background:var(--tax-a)}.s-vat{background:var(--vat)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 24px;list-style:none;margin:0;padding:0}
+.legend li{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:baseline;font-size:14px}
+.sw{width:14px;height:14px;border-radius:3px;align-self:center}
+.legend .v{font-family:var(--font-num);font-variant-numeric:tabular-nums;text-align:right}
+.legend .v small{color:var(--muted);font-size:12px;margin-left:6px}
+
+/* registri */
+.ledgers{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
+.ledger{border-top:4px solid var(--me)}
+.ledger.him{border-top-color:var(--him)}
+.ledger .who{font-size:13px;color:var(--muted);margin:2px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:baseline}
+td.v{font-family:var(--font-num);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;padding-left:12px}
+td .d{display:block;font-size:12px;color:var(--muted)}
+tr.tot td{border-bottom:0;border-top:2px solid var(--ink);font-weight:600;padding-top:10px}
+tr.tot td.v{font-size:18px}
+
+/* pannello fiscale */
+.group{display:grid;gap:14px;align-content:start}
+.group h3{padding-bottom:8px;border-bottom:4px solid var(--me)}
+.group.him h3{border-bottom-color:var(--him)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:12.5px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.check{display:flex;align-items:center;gap:10px;font-size:14px}
+.check input{width:18px;height:18px;accent-color:var(--him)}
+.radios{display:grid;gap:8px}
+.radio{display:flex;align-items:center;gap:10px;font-size:14px}
+.radio input{width:18px;height:18px;accent-color:var(--me)}
+
+/* alternativa e note */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.fig{border:1px solid var(--line);border-radius:8px;padding:12px}
+.fig .f-l{font-size:12.5px;color:var(--muted)}
+.fig .f-v{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:600}
+.notes{font-size:13.5px;color:var(--muted);display:grid;gap:8px;max-width:80ch}
+
+@media (max-width:959px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .aside{position:static;max-height:none;overflow:visible}
+}
+@media (max-width:700px){
+  .items-head{display:none}
+  .item{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:14px 0}
+  .item .c-desc{grid-column:1 / -1}
+  .item .c-who{grid-column:1 / 3}
+  .item .c-amt{grid-column:1 / 3}
+  .item .c-x{justify-self:end}
+  .mini{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+  .hero,.setup,.row2{grid-template-columns:1fr}
+  .hero{align-items:start}
+}
+@media (prefers-reduced-motion:reduce){.seg{transition:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <h1>Preventivatore collaborazione</h1>
+    <p class="lede">Somma le voci del preventivo. I valori fiscali dell'amico e i tuoi restano applicati a ogni cifra, e il risultato mostra quanto fatturare all'amico perché i netti restino come stabilito.</p>
+  </header>
+
+  <div class="layout">
+    <div class="main">
+
+      <section class="card" aria-label="Voci del preventivo">
+        <h2 style="margin-bottom:14px">Voci del preventivo</h2>
+        <div class="items-head" aria-hidden="true">
+          <span>Voce</span><span class="r">Qtà</span><span class="r">Prezzo unitario</span><span>Chi la esegue</span><span class="r">Importo</span><span></span>
+        </div>
+        <div id="items"></div>
+        <button type="button" class="add" id="addBtn">Aggiungi voce</button>
+        <div class="sumrow"><span class="l">Totale preventivo</span><span class="v" id="sumTotal">0,00 €</span></div>
+        <p class="hint" style="margin-top:10px">«Insieme» segue la quota netta indicata qui sotto. «Tu» e «Amico» assegnano la voce interamente a uno dei due. Un importo negativo funziona da sconto.</p>
+        <div class="setup">
+          <div class="field">
+            <label for="n">Numero di rate</label>
+            <div class="wrap"><input id="n" type="number" inputmode="numeric" step="1" min="1" value="12"></div>
+          </div>
+          <div class="field">
+            <label for="quota">Quota netta tua sulle voci «Insieme»</label>
+            <div class="wrap"><input id="quota" type="number" inputmode="decimal" step="any" min="0" max="100" value="50"><span class="suf">%</span></div>
+          </div>
+          <div class="field">
+            <span class="lab">Quota netta tua effettiva</span>
+            <span class="readout" id="effShare">50%</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Risultato" aria-live="polite">
+        <div class="hero">
+          <div>
+            <p class="cap">Totale pagato dal cliente</p>
+            <p class="big" id="outTotal">0,00 €</p>
+            <p class="sub" id="outRate"></p>
+          </div>
+          <div class="tiles">
+            <div class="tile"><span class="t-l">Tu fatturi all'amico</span><span class="t-v" id="outX">0 €<span class="t-p" id="outXr"></span></span></div>
+            <div class="tile"><span class="t-l">Netto a te</span><span class="t-v" id="outMe">0 €<span class="t-p" id="outMeP"></span></span></div>
+            <div class="tile"><span class="t-l">Netto all'amico</span><span class="t-v" id="outHim">0 €<span class="t-p" id="outHimP"></span></span></div>
+          </div>
+        </div>
+        <p class="round" id="outRound"></p>
+        <p class="vatalt" id="outVatAlt"></p>
+        <p class="warn" id="warn" hidden>Aggiungi almeno una voce con un importo per vedere il risultato.</p>
+        <div class="btns">
+          <button type="button" class="btn" id="copyClient">Copia testo per il cliente</button>
+          <button type="button" class="btn" id="copyInternal">Copia riepilogo interno</button>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Dove vanno i soldi del cliente">
+        <h2>Dove vanno i soldi del cliente</h2>
+        <div class="bar" id="bar" role="img" aria-label="Ripartizione del totale pagato dal cliente"></div>
+        <ul class="legend" id="legend"></ul>
+      </section>
+
+      <section class="ledgers" aria-label="Dettaglio dei conti">
+        <div class="card ledger">
+          <h3>Tu</h3>
+          <p class="who">Francia, micro-BNC</p>
+          <table><tbody id="ledMe"></tbody></table>
+        </div>
+        <div class="card ledger him">
+          <h3>Amico</h3>
+          <p class="who">Italia, regime forfettario</p>
+          <table><tbody id="ledHim"></tbody></table>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Alternativa">
+        <h2>Se il cliente pagasse ciascuno direttamente</h2>
+        <p style="margin-top:8px;color:var(--muted);max-width:70ch" id="altText"></p>
+        <div class="figs">
+          <div class="fig"><div class="f-l">Tu fatturi al cliente</div><div class="f-v" id="altY">0 €</div></div>
+          <div class="fig"><div class="f-l">Netto a te</div><div class="f-v" id="altMe">0 €</div></div>
+          <div class="fig"><div class="f-l">Netto all'amico</div><div class="f-v" id="altHim">0 €</div></div>
+          <div class="fig"><div class="f-l">Netto totale in più</div><div class="f-v" id="altGain">0 €</div></div>
+        </div>
+        <p class="hint">Vale solo se il cliente può ricevere due fatture, e se la tua fattura al cliente segue le regole IVA del suo caso.</p>
+      </section>
+
+      <section class="notes">
+        <p>Il forfettario non deduce i costi: paga imposta sostitutiva e INPS sul coefficiente applicato a tutto l'incassato, anche sulla parte che gira a te. Per questo l'importo da fatturare è sotto la quota che spetterebbe a te sul lordo.</p>
+        <p>Stime con le aliquote 2026, calcolate sul solo importo di questo lavoro. Non considerano minimali INPS, altri redditi, CFE, marca da bollo o la scadenza dei versamenti. Non sostituiscono il parere di un commercialista.</p>
+      </section>
+    </div>
+
+    <aside class="aside card" aria-label="Valori fiscali">
+      <h2>Valori fiscali</h2>
+      <div class="group him">
+        <h3>Amico, forfettario</h3>
+        <div class="field">
+          <label for="coef">Coefficiente di redditività</label>
+          <div class="wrap"><input id="coef" type="number" inputmode="decimal" step="any" min="0" max="100" value="67"><span class="suf">%</span></div>
+          <div class="chips" data-for="coef">
+            <button type="button" class="chip" data-value="67">67% informatica</button>
+            <button type="button" class="chip" data-value="78">78% professioni</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="imposta">Imposta sostitutiva</label>
+          <div class="wrap"><input id="imposta" type="number" inputmode="decimal" step="any" min="0" max="100" value="15"><span class="suf">%</span></div>
+          <div class="chips" data-for="imposta">
+            <button type="button" class="chip" data-value="15">15% ordinaria</button>
+            <button type="button" class="chip" data-value="5">5% nuova attività</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="inps">Contributi INPS</label>
+          <div class="wrap"><input id="inps" type="number" inputmode="decimal" step="any" min="0" max="100" value="26.07"><span class="suf">%</span></div>
+          <div class="chips" data-for="inps">
+            <button type="button" class="chip" data-value="26.07">26,07% Gestione Separata</button>
+            <button type="button" class="chip" data-value="24">24% già assicurato altrove</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" id="vatOn" checked>IVA in reverse charge a carico dell'amico</label>
+          <div class="wrap" id="wVat"><input id="vatRate" type="number" inputmode="decimal" step="any" min="0" max="100" value="22" aria-label="Aliquota IVA"><span class="suf">%</span></div>
+          <span class="hint">Tu sei in franchigia e non addebiti IVA. Il forfettario, se la deve versare, non può detrarla. Se sia dovuta con la tua franchigia va confermato dal suo commercialista.</span>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>Tu, micro-BNC</h3>
+        <div class="row2">
+          <div class="field">
+            <label for="kc">Cotisations sociali</label>
+            <div class="wrap"><input id="kc" type="number" inputmode="decimal" step="any" min="0" max="100" value="25.6"><span class="suf">%</span></div>
+          </div>
+          <div class="field">
+            <label for="kcfp">Formazione prof.</label>
+            <div class="wrap"><input id="kcfp" type="number" inputmode="decimal" step="any" min="0" max="100" value="0.2"><span class="suf">%</span></div>
+          </div>
+        </div>
+        <span class="hint" style="margin-top:-6px">BNC-SSI, tassi 2026. In franchigia IVA (art. 293 B CGI), senza versement libératoire.</span>
+        <div class="field">
+          <span class="lab">Imposta sul reddito</span>
+          <div class="radios">
+            <label class="radio"><input type="radio" name="reg" id="regVl" value="vl">Versement libératoire</label>
+            <label class="radio"><input type="radio" name="reg" id="regBar" value="bar" checked>Barème progressivo, abbattimento 34%</label>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="vlRate">Versement lib.</label>
+            <div class="wrap off" id="wVl"><input id="vlRate" type="number" inputmode="decimal" step="any" min="0" max="100" value="2.2"><span class="suf">%</span></div>
+          </div>
+          <div class="field">
+            <label for="tmi">Fascia marginale (TMI)</label>
+            <div class="wrap" id="wTmi"><input id="tmi" type="number" inputmode="decimal" step="any" min="0" max="100" value="11"><span class="suf">%</span></div>
+            <div class="chips" data-for="tmi">
+              <button type="button" class="chip" data-value="0">0%</button>
+              <button type="button" class="chip" data-value="11">11%</button>
+              <button type="button" class="chip" data-value="30">30%</button>
+              <button type="button" class="chip" data-value="41">41%</button>
+              <button type="button" class="chip" data-value="45">45%</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+// <model>
+function weightedShare(items, base){
+  var T = 0, w = 0;
+  items.forEach(function(it){
+    var a = (it.qty || 0) * (it.price || 0);
+    T += a;
+    w += a * (it.who === 'tu' ? 1 : (it.who === 'amico' ? 0 : base));
+  });
+  return T > 0 ? Math.min(1, Math.max(0, w / T)) : base;
+}
+function model(p){
+  var T = Math.max(0, p.T);
+  var e = p.c * (p.r + p.t * (1 - p.r));
+  var kTax = p.vl ? p.vlr : 0.66 * p.tmi;
+  var k = p.kc + p.kcfp + kTax;
+  var v = p.vat ? p.v : 0;
+  var den = 1 - k + p.s * (v + k);
+  var X = den > 0 ? p.s * T * (1 - e) / den : 0;
+  function at(X){
+    var base = T * p.c, inps = base * p.r, imp = (base - inps) * p.t, vat = X * v;
+    var me = {fat: X, soc: X * p.kc, cfp: X * p.kcfp, tax: X * kTax};
+    me.net = X - me.soc - me.cfp - me.tax;
+    var him = {inc: T, base: base, inps: inps, imp: imp, vat: vat, pay: X};
+    him.net = T - inps - imp - vat - X;
+    return {me: me, him: him};
+  }
+  var main = at(X);
+  var perR = p.n > 0 ? Math.round(X / p.n) : 0;
+  var XR = perR * p.n;
+  var rounded = at(XR);
+  var dd = 1 - k - p.s * (e - k);
+  var Y = dd > 0 ? p.s * T * (1 - e) / dd : 0;
+  var direct = {Y: Y, me: Y * (1 - k), him: (T - Y) * (1 - e)};
+  return {T: T, e: e, k: k, kTax: kTax, v: v, X: X, main: main, perR: perR, XR: XR, rounded: rounded, direct: direct};
+}
+// </model>
+
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var eur = new Intl.NumberFormat('it-IT', {style:'currency', currency:'EUR'});
+  var eur0 = new Intl.NumberFormat('it-IT', {style:'currency', currency:'EUR', maximumFractionDigits:0});
+  var numF = new Intl.NumberFormat('it-IT', {minimumFractionDigits:0, maximumFractionDigits:2});
+  var pctF = new Intl.NumberFormat('it-IT', {minimumFractionDigits:1, maximumFractionDigits:1});
+  function P(x){ return numF.format(x * 100) + '%'; }
+  function share(x, T){ return T > 0 ? pctF.format(x / T * 100) + '%' : '0,0%'; }
+
+  var IDS = ['n','quota','kc','kcfp','vlRate','tmi','coef','imposta','inps','vatRate'];
+  var KEY = 'preventivatore-collaborazione-v2', OLDKEY = 'preventivatore-collaborazione-v1';
+  var items = [{id:1, desc:'Gestione mensile (esempio)', qty:12, price:350, who:'insieme'}];
+  var nextId = 2;
+  var lastClient = '', lastInternal = '';
+
+  function amountOf(it){ var a = (it.qty || 0) * (it.price || 0); return isFinite(a) ? a : 0; }
+  function num(v){ var x = parseFloat(v); return isFinite(x) ? x : 0; }
+
+  function readParams(){
+    function g(id, d, min, max){
+      var v = parseFloat($(id).value);
+      if (!isFinite(v)) v = d;
+      return Math.min(max, Math.max(min, v));
+    }
+    var base = g('quota', 50, 0, 100) / 100;
+    var T = 0;
+    items.forEach(function(it){ T += amountOf(it); });
+    return {
+      T: T, n: Math.round(g('n', 12, 1, 240)), base: base, s: weightedShare(items, base),
+      c: g('coef', 67, 0, 100) / 100, t: g('imposta', 15, 0, 100) / 100, r: g('inps', 26.07, 0, 100) / 100,
+      vat: $('vatOn').checked, v: g('vatRate', 22, 0, 100) / 100,
+      kc: g('kc', 25.6, 0, 100) / 100, kcfp: g('kcfp', 0.2, 0, 100) / 100,
+      vl: $('regVl').checked, vlr: g('vlRate', 2.2, 0, 100) / 100, tmi: g('tmi', 11, 0, 100) / 100
+    };
+  }
+
+  function row(label, val, detail, cls){
+    return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + label + (detail ? '<span class="d">' + detail + '</span>' : '') + '</td><td class="v">' + val + '</td></tr>';
+  }
+  function neg(x){ return '−' + eur.format(x); }
+
+  /* ---- righe del preventivo ---- */
+  function buildRows(){
+    var box = $('items');
+    box.innerHTML = '';
+    if (!items.length){
+      var em = document.createElement('p');
+      em.className = 'empty';
+      em.textContent = 'Nessuna voce. Aggiungi la prima.';
+      box.appendChild(em);
+      return;
+    }
+    items.forEach(function(it){
+      var r = document.createElement('div');
+      r.className = 'item';
+      r.setAttribute('data-id', it.id);
+      r.innerHTML =
+        '<div class="c-desc"><label class="mini" for="d' + it.id + '">Voce</label><input id="d' + it.id + '" data-f="desc" type="text" placeholder="Descrizione della voce"></div>' +
+        '<div class="c-qty"><label class="mini" for="q' + it.id + '">Quantità</label><input id="q' + it.id + '" class="n" data-f="qty" type="number" inputmode="decimal" step="any" min="0"></div>' +
+        '<div class="c-price"><label class="mini" for="p' + it.id + '">Prezzo unitario in euro</label><input id="p' + it.id + '" class="n" data-f="price" type="number" inputmode="decimal" step="any"></div>' +
+        '<div class="c-who"><label class="mini" for="w' + it.id + '">Chi la esegue</label><select id="w' + it.id + '" data-f="who"><option value="insieme">Insieme</option><option value="tu">Tu</option><option value="amico">Amico</option></select></div>' +
+        '<div class="c-amt"><span class="mini">Importo</span><span class="amt" id="a' + it.id + '"></span></div>' +
+        '<div class="c-x"><button type="button" class="x" data-del="' + it.id + '" aria-label="Rimuovi la voce">×</button></div>';
+      box.appendChild(r);
+      $('d' + it.id).value = it.desc;
+      $('q' + it.id).value = it.qty;
+      $('p' + it.id).value = it.price;
+      $('w' + it.id).value = it.who;
+    });
+  }
+
+  function onItemEvent(ev){
+    var t = ev.target, rowEl = t.closest ? t.closest('.item') : null;
+    if (!rowEl || !t.getAttribute('data-f')) return;
+    var id = parseInt(rowEl.getAttribute('data-id'), 10);
+    var it = items.filter(function(x){ return x.id === id; })[0];
+    if (!it) return;
+    var f = t.getAttribute('data-f');
+    if (f === 'desc') it.desc = t.value;
+    else if (f === 'who') it.who = t.value;
+    else it[f] = num(t.value);
+    render();
+  }
+
+  /* ---- render ---- */
+  function render(){
+    var p = readParams(), m = model(p), T = m.T, a = m.main;
+
+    items.forEach(function(it){ var el = $('a' + it.id); if (el) el.textContent = eur.format(amountOf(it)); });
+    $('sumTotal').textContent = eur.format(p.T);
+    $('effShare').textContent = pctF.format(p.s * 100) + '%';
+    $('warn').hidden = T > 0;
+
+    var rataCli = p.n > 0 ? T / p.n : 0;
+    $('outTotal').textContent = eur.format(T);
+    $('outRate').textContent = p.n + (p.n === 1 ? ' rata' : ' rate') + (p.n > 1 ? ' da ' + eur.format(rataCli) : '') + ', senza IVA';
+    $('outX').firstChild.nodeValue = eur.format(m.X);
+    $('outXr').textContent = eur.format(p.n > 0 ? m.X / p.n : 0) + ' a rata, ' + share(m.X, T) + ' del totale';
+    $('outMe').firstChild.nodeValue = eur.format(a.me.net);
+    $('outMeP').textContent = share(a.me.net, T) + ' del lordo del cliente';
+    $('outHim').firstChild.nodeValue = eur.format(a.him.net);
+    $('outHimP').textContent = share(a.him.net, T) + ' del lordo del cliente';
+
+    var r = m.rounded;
+    $('outRound').innerHTML = 'Arrotondando la tua fattura a <b>' + eur0.format(m.perR) + '</b> a rata (' + eur.format(m.XR) + ' in totale) restano <b>' + eur.format(r.me.net) + '</b> a te e <b>' + eur.format(r.him.net) + '</b> a lui.';
+
+    var mAlt = model(Object.assign({}, p, {vat: !p.vat}));
+    var withV = p.vat ? m : mAlt, noV = p.vat ? mAlt : m;
+    $('outVatAlt').innerHTML = "Se l'amico versa l'IVA in reverse charge: fatturi <b>" + eur.format(withV.X) + '</b> (' + eur.format(p.n > 0 ? withV.X / p.n : 0) + ' a rata). Se l\'IVA non è dovuta: <b>' + eur.format(noV.X) + '</b> (' + eur.format(p.n > 0 ? noV.X / p.n : 0) + ' a rata).';
+
+    var segs = [
+      {k:'Netto a te', v:a.me.net, c:'s-me'},
+      {k:"Netto all'amico", v:a.him.net, c:'s-him'},
+      {k:'Tasse e contributi tuoi', v:a.me.soc + a.me.cfp + a.me.tax, c:'s-tb'},
+      {k:"Imposta e INPS dell'amico", v:a.him.inps + a.him.imp, c:'s-ta'},
+      {k:'IVA reverse charge', v:a.him.vat, c:'s-vat'}
+    ];
+    var bar = '', leg = '';
+    segs.forEach(function(s){
+      var w = T > 0 ? Math.max(0, s.v / T * 100) : 0;
+      if (w > 0) bar += '<div class="seg ' + s.c + '" style="width:' + w.toFixed(3) + '%" title="' + s.k + '"></div>';
+      leg += '<li><span class="sw ' + s.c + '"></span><span>' + s.k + '</span><span class="v">' + eur.format(s.v) + '<small>' + share(s.v, T) + '</small></span></li>';
+    });
+    $('bar').innerHTML = bar;
+    $('legend').innerHTML = leg;
+
+    var regLbl = p.vl ? 'Versement libératoire ' + P(p.vlr) : 'Imposta sul reddito';
+    var regDet = p.vl ? 'sul fatturato' : 'aliquota ' + P(p.tmi) + ' sul 66% del fatturato';
+    $('ledMe').innerHTML =
+      row("Fatturi all'amico", eur.format(a.me.fat)) +
+      row('Cotisations sociali', neg(a.me.soc), P(p.kc) + ' del fatturato') +
+      row('Formazione professionale', neg(a.me.cfp), P(p.kcfp) + ' del fatturato') +
+      row(regLbl, neg(a.me.tax), regDet) +
+      row('Netto a te', eur.format(a.me.net), share(a.me.net, T) + ' del lordo del cliente', 'tot');
+
+    var h = a.him;
+    $('ledHim').innerHTML =
+      row('Incassa dal cliente', eur.format(h.inc)) +
+      row('INPS', neg(h.inps), P(p.r) + ' su ' + eur.format(h.base) + ' (coefficiente ' + P(p.c) + ')') +
+      row('Imposta sostitutiva', neg(h.imp), P(p.t) + ' su ' + eur.format(h.base - h.inps) + ", al netto dell'INPS") +
+      (p.vat ? row('IVA reverse charge', neg(h.vat), P(p.v) + ' sulla tua fattura, non detraibile') : '') +
+      row('Paga a te', neg(h.pay), 'costo non deducibile') +
+      row("Netto all'amico", eur.format(h.net), share(h.net, T) + ' del lordo del cliente', 'tot');
+
+    var d = m.direct;
+    $('altText').textContent = "Se ciascuno fatturasse la sua parte al cliente, l'amico pagherebbe imposta e INPS solo sulla sua quota e non sulla tua. Con la stessa ripartizione dei netti:";
+    $('altY').textContent = eur.format(d.Y) + ' (' + eur.format(p.n > 0 ? d.Y / p.n : 0) + ' a rata)';
+    $('altMe').textContent = eur.format(d.me);
+    $('altHim').textContent = eur.format(d.him);
+    $('altGain').textContent = eur.format((d.me + d.him) - (a.me.net + a.him.net));
+
+    $('wVl').classList.toggle('off', !p.vl);
+    $('wTmi').classList.toggle('off', p.vl);
+    $('vlRate').disabled = !p.vl;
+    $('tmi').disabled = p.vl;
+    $('wVat').classList.toggle('off', !p.vat);
+    $('vatRate').disabled = !p.vat;
+
+    document.querySelectorAll('.chips').forEach(function(box){
+      var cur = parseFloat($(box.getAttribute('data-for')).value);
+      box.querySelectorAll('.chip').forEach(function(b){
+        b.setAttribute('aria-pressed', parseFloat(b.getAttribute('data-value')) === cur ? 'true' : 'false');
+      });
+    });
+
+    var lines = '', who = {insieme:'insieme', tu:'tu', amico:'amico'};
+    items.forEach(function(it){
+      lines += '- ' + (it.desc || 'Voce senza descrizione') + ': ' + numF.format(it.qty || 0) + ' x ' + eur.format(it.price || 0) + ' = ' + eur.format(amountOf(it)) + '\n';
+    });
+    lastClient =
+      'Preventivo\n' + lines +
+      'Totale: ' + eur.format(T) + '\n' +
+      'Pagamento: ' + p.n + (p.n === 1 ? ' rata' : ' rate') + (p.n > 1 ? ' da ' + eur.format(rataCli) : '') + '\n' +
+      'Importi senza IVA (regime forfettario).';
+    var linesInt = '';
+    items.forEach(function(it){
+      linesInt += '- ' + (it.desc || 'Voce senza descrizione') + ' (' + who[it.who] + '): ' + eur.format(amountOf(it)) + '\n';
+    });
+    lastInternal =
+      'Preventivo interno\n' + linesInt +
+      'Totale al cliente: ' + eur.format(T) + ' in ' + p.n + (p.n === 1 ? ' rata' : ' rate') + '\n' +
+      "Tu fatturi all'amico: " + eur.format(m.X) + ' (' + eur.format(p.n > 0 ? m.X / p.n : 0) + ' a rata)\n' +
+      'Netto a te: ' + eur.format(a.me.net) + ' (' + share(a.me.net, T) + ')\n' +
+      "Netto all'amico: " + eur.format(a.him.net) + ' (' + share(a.him.net, T) + ')\n' +
+      'Quota netta tua: ' + pctF.format(p.s * 100) + '%\n' +
+      'Ipotesi: coefficiente ' + P(p.c) + ', imposta ' + P(p.t) + ', INPS ' + P(p.r) + (p.vat ? ', IVA reverse charge ' + P(p.v) : ', senza IVA') + '; cotisations ' + P(p.kc) + ' + ' + P(p.kcfp) + (p.vl ? ', versement libératoire ' + P(p.vlr) : ', aliquota marginale ' + P(p.tmi));
+
+    save();
+  }
+
+  /* ---- memoria locale ---- */
+  function save(){
+    try {
+      var o = {items: items, nextId: nextId};
+      IDS.forEach(function(id){ o[id] = $(id).value; });
+      o.vatOn = $('vatOn').checked;
+      o.reg = $('regVl').checked ? 'vl' : 'bar';
+      localStorage.setItem(KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load(){
+    try {
+      var raw = localStorage.getItem(KEY), mig = false;
+      if (!raw){ raw = localStorage.getItem(OLDKEY); mig = !!raw; }
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      IDS.forEach(function(id){ if (o[id] !== undefined && o[id] !== null) $(id).value = o[id]; });
+      if (typeof o.vatOn === 'boolean') $('vatOn').checked = o.vatOn;
+      if (o.reg === 'bar' || mig) $('regBar').checked = true;
+      if (Array.isArray(o.items)){
+        items = o.items.filter(function(it){ return it && typeof it.id === 'number'; }).map(function(it){
+          return {id: it.id, desc: String(it.desc || ''), qty: num(it.qty), price: num(it.price), who: (it.who === 'tu' || it.who === 'amico') ? it.who : 'insieme'};
+        });
+        var mx = 0; items.forEach(function(it){ if (it.id > mx) mx = it.id; });
+        nextId = Math.max(mx + 1, typeof o.nextId === 'number' ? o.nextId : 1);
+      }
+    } catch (e) {}
+  }
+
+  /* ---- copia ---- */
+  function copy(btn, text, label){
+    function done(msg){ btn.textContent = msg; setTimeout(function(){ btn.textContent = label; }, 2000); }
+    try {
+      navigator.clipboard.writeText(text).then(function(){ done('Copiato'); }, function(){ done('Copia non consentita'); });
+    } catch (e) { done('Copia non consentita'); }
+  }
+
+  /* ---- avvio ---- */
+  document.querySelectorAll('input').forEach(function(el){
+    el.addEventListener('input', render);
+    el.addEventListener('change', render);
+  });
+  document.querySelectorAll('.chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      $(b.parentNode.getAttribute('data-for')).value = b.getAttribute('data-value');
+      render();
+    });
+  });
+  $('items').addEventListener('input', onItemEvent);
+  $('items').addEventListener('change', onItemEvent);
+  $('items').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('[data-del]') : null;
+    if (!b) return;
+    var id = parseInt(b.getAttribute('data-del'), 10);
+    items = items.filter(function(x){ return x.id !== id; });
+    buildRows();
+    render();
+    $('addBtn').focus();
+  });
+  $('addBtn').addEventListener('click', function(){
+    var it = {id: nextId++, desc: '', qty: 1, price: 0, who: 'insieme'};
+    items.push(it);
+    buildRows();
+    render();
+    var d = $('d' + it.id);
+    if (d) d.focus();
+  });
+  $('copyClient').addEventListener('click', function(){ copy($('copyClient'), lastClient, 'Copia testo per il cliente'); });
+  $('copyInternal').addEventListener('click', function(){ copy($('copyInternal'), lastInternal, 'Copia riepilogo interno'); });
+
+  load();
+  buildRows();
+  render();
+})();
+</script>
+</body>
+</html>
