@@ -113,6 +113,16 @@ button,input,textarea,select{font:inherit;color:inherit}
 .sec span{font-size:13px;font-weight:600}
 .lockbar .acts{display:flex;gap:8px;flex-wrap:wrap}
 .lockbar input[type=date]{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 10px;font-size:16px}
+.mini{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kind{flex:1;align-self:center;font-weight:700}
+.addsel{display:block;margin-top:12px}
+.addsel select{color:var(--blue);font-weight:700;background:transparent;border:1.5px dashed var(--line);text-align:center;cursor:pointer}
+.locked .addsel{display:none}
+.xrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.xrow:last-child{border-bottom:0}
+.xrow label{font-weight:600}
+.money{display:flex;align-items:center;gap:6px;width:150px}
+.money span{color:var(--muted)}
 /* ricerca locale */
 .finder{background:var(--blue-soft);border-radius:16px;padding:14px;margin-bottom:4px}
 .finder .lab{color:var(--blue)}
@@ -165,7 +175,7 @@ const G = {
   template: '1_PWGNtiFhm6DhPNCQYn9oiY5KlPr3jD9h8jLpQrIwmc',
   folder: '1uw7GG4KODTTFAv8DRPUrdvN90UEtzPVV'
 };
-const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end'];
+const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','extras'];
 const TEAM = ['Matteo']; // chi segue i clienti: aggiungi qui altri nomi
 
 const ICON = {
@@ -198,10 +208,18 @@ let nextRow = 2;
 /* ---------- dati ---------- */
 function seed(){
   return [{id:'esempio', name:'Bottega Rossi', ref:'Marta Rossi', email:'marta@bottegarossi.it', phone:'+39 333 123 4567', vat:'IT01234567890', addr:'Via Roma 12, Milano', subject:'Gestione social e sito web', start:'2027-01-01', notes:'Due revisioni incluse per ogni consegna.', n:12, nextItem:3, status:'', sentAt:'', contractUrl:'',
-    items:[{id:1,desc:'Gestione social mensile',qty:12,price:350},{id:2,desc:'Restyling sito web',qty:1,price:1800}]}];
+    items:[{id:1,kind:'gestione',desc:'',qty:12,price:350},{id:2,kind:'sito',desc:'',qty:1,price:1800}]}];
 }
+const KINDS = {gestione:'Gestione mensile', funzione:'Funzione aggiuntiva', assistenza:'Assistenza', sito:'Sito internet', altro:'Altra voce'};
+const ADDABLE = ['funzione','assistenza','sito'];
+const DEFAULT_GESTIONE = {kind:'gestione', qty:12, price:350};
+const DEFAULT_EXTRAS = [{id:1, desc:'Dominio', price:0}, {id:2, desc:'Email', price:0}];
+const itemName = it => it.kind === 'funzione' ? 'Funzione aggiuntiva' + (it.desc ? ': ' + it.desc : '') : it.kind === 'altro' ? (it.desc || 'Voce') : KINDS[it.kind];
 function norm(c){
-  c.items = Array.isArray(c.items) ? c.items.map((it,i) => ({id: +it.id || i+1, desc: String(it.desc||''), qty: num(it.qty), price: num(it.price)})) : [];
+  c.items = Array.isArray(c.items) ? c.items.map((it,i) => ({id: +it.id || i+1, kind: KINDS[it.kind] ? it.kind : (/^gestione mensile$/i.test(it.desc||'') ? 'gestione' : 'altro'), desc: String(it.desc||''), qty: num(it.qty), price: num(it.price)})) : [];
+  if (!c.items.length && !c.status) c.items = [Object.assign({id:1}, DEFAULT_GESTIONE)];
+  if (typeof c.extras === 'string') { try { c.extras = JSON.parse(c.extras || '[]'); } catch(e) { c.extras = []; } }
+  c.extras = Array.isArray(c.extras) && c.extras.length ? c.extras.map((x,i) => ({id: +x.id || i+1, desc: String(x.desc||''), price: num(x.price)})) : DEFAULT_EXTRAS.map(x => Object.assign({}, x));
   c.n = Math.min(120, Math.max(1, Math.round(num(c.n)) || 1));
   c.nextItem = Math.max(c.items.reduce((m,it) => Math.max(m,it.id), 0) + 1, +c.nextItem || 1);
   ['name','ref','email','phone','vat','addr','subject','start','notes','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end'].forEach(k => { c[k] = String(c[k] ?? ''); });
@@ -242,9 +260,14 @@ const inWords = x => { const c = Math.round(x*100); return words(Math.floor(c/10
 
 /* ---------- testi ---------- */
 function quoteText(c){
-  const lines = c.items.map(it => '• ' + (it.desc || 'Voce') + ' — ' + numF.format(num(it.qty)) + ' × ' + euro(num(it.price)) + ' = ' + euro(num(it.qty)*num(it.price))).join('\n');
+  const lines = c.items.map(it => '• ' + itemName(it) + ' — ' + numF.format(num(it.qty)) + ' × ' + euro(num(it.price)) + ' = ' + euro(num(it.qty)*num(it.price))).join('\n');
   return 'PREVENTIVO\n' + today() + '\n\nPer: ' + c.name + (c.ref ? ' (alla c.a. di ' + c.ref + ')' : '') + (c.subject ? '\nOggetto: ' + c.subject : '') +
-    '\n\n' + (lines || 'Nessuna voce') + '\n\nTotale: ' + euro(total(c)) + '\nPagamento: ' + rateTxt(c) + '\n\nImporti senza IVA.';
+    '\n\n' + (lines || 'Nessuna voce') + '\n\nTotale: ' + euro(total(c)) + '\nPagamento: ' + rateTxt(c) + '\n\nImporti senza IVA.' + (extrasTxt(c) ? '\n\n' + extrasTxt(c) : '');
+}
+function extrasTxt(c){
+  const xs = c.extras.filter(x => x.desc);
+  if (!xs.length) return '';
+  return 'Costi a carico del cliente, non inclusi nel totale: ' + xs.map(x => x.desc.toLowerCase() + (x.price > 0 ? ' (' + euro(x.price) + ')' : '')).join(', ') + '.';
 }
 function committente(c){
   return c.name + (c.vat ? ', P.IVA/C.F. ' + c.vat : '') + (c.addr ? ', con sede in ' + c.addr : '') + (c.ref ? ', nella persona di ' + c.ref : '');
@@ -253,16 +276,16 @@ function fills(c){
   const its = c.items.length ? c.items : [{desc:'',qty:0,price:0}];
   return {
     DATA: today(), OGGETTO: c.subject || c.name, COMMITTENTE: committente(c),
-    ATTIVITA: its.map(it => it.desc || 'Voce').join('\n'),
+    ATTIVITA: its.map(it => itemName(it)).join('\n'),
     DESCRIZIONE: its.map(it => numF.format(num(it.qty)) + ' × ' + euro(num(it.price))).join('\n'),
     COSTO: its.map(it => euro(num(it.qty)*num(it.price))).join('\n'),
     TOTALE: euro(total(c)), TOTALE_LETTERE: inWords(total(c)), PAGAMENTO: rateTxt(c),
-    NOTE: c.notes ? '\n\nCondizioni particolari: ' + c.notes : ''
+    NOTE: (extrasTxt(c) ? '\n\n' + extrasTxt(c).replace('del cliente', 'del Committente') : '') + (c.notes ? '\n\nCondizioni particolari: ' + c.notes : '')
   };
 }
 function contractText(c){
   const f = fills(c);
-  const rows = c.items.map(it => '• ' + (it.desc || 'Voce') + ' — ' + numF.format(num(it.qty)) + ' × ' + euro(num(it.price)) + ' = ' + euro(num(it.qty)*num(it.price))).join('\n');
+  const rows = c.items.map(it => '• ' + itemName(it) + ' — ' + numF.format(num(it.qty)) + ' × ' + euro(num(it.price)) + ' = ' + euro(num(it.qty)*num(it.price))).join('\n');
   return 'CONTRATTO DI COLLABORAZIONE PROFESSIONALE\nData: ' + f.DATA + '\n\nOGGETTO:\n' + f.OGGETTO +
     '\n\nParti:\nIl presente contratto è stipulato tra:\n' + f.COMMITTENTE + ' di seguito “Committente” e\nCatalano Matteo, P.IVA 01766080053, di seguito “Collaboratore”.' +
     '\n\nArticolo 1 – Oggetto del contratto\nIl Collaboratore si impegna a svolgere, da remoto e con orari flessibili, nel rispetto delle scadenze e del piano editoriale concordato, le seguenti attività:\n' + (rows || '• come da preventivo') + '\nTotale: ' + f.TOTALE +
@@ -306,7 +329,7 @@ function toRow(c){
   const r = rowOf[c.id];
   return [c.id, c.name, c.ref, c.email, c.phone, c.vat, c.addr, c.subject, c.start, c.notes,
     JSON.stringify(c.items), c.n, Math.round(total(c)*100)/100, '=M' + r + '/L' + r,
-    c.status === 'confermato' ? 'In lavorazione' : c.status === 'contratto' ? 'Contratto inviato' : c.status === 'preventivo' ? 'Preventivo inviato' : 'In elaborazione', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone, c.sdi, c.pec, c.confirmedAt, c.end];
+    c.status === 'confermato' ? 'In lavorazione' : c.status === 'contratto' ? 'Contratto inviato' : c.status === 'preventivo' ? 'Preventivo inviato' : 'In elaborazione', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone, c.sdi, c.pec, c.confirmedAt, c.end, JSON.stringify(c.extras)];
 }
 function fromRow(r){
   const o = {}; COLS.forEach((k,i) => { o[k] = r[i] ?? ''; });
@@ -326,14 +349,14 @@ async function push(c){
   if (!rowOf[c.id]) rowOf[c.id] = nextRow++;
   const r = rowOf[c.id];
   try {
-    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':X' + r, values: [toRow(c)]});
+    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':Y' + r, values: [toRow(c)]});
     setSync('on', 'Salvato su Google Sheets');
   } catch(e) { setSync('err', errText(e)); }
 }
 async function clearRow(id){
   if (!mcp || !rowOf[id]) return;
   const r = rowOf[id]; delete rowOf[id];
-  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':X' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
+  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':Y' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
 }
 function setSync(state, msg){
   syncState = state; syncMsg = msg;
@@ -349,7 +372,7 @@ async function connect(){
   if (!mcp) { setSync('local', 'Clienti salvati in questo browser'); return; }
   setSync('local', 'Collegamento a Google Sheets…');
   try {
-    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:X'});
+    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:Y'});
     const vals = deep(p, 'values') || [];
     const fromSheet = [];
     vals.forEach((r,i) => { if (r && r[0]) { const c = fromRow(r); rowOf[c.id] = i + 2; fromSheet.push(c); } });
@@ -433,9 +456,10 @@ function renderClient(c){
      : '') +
     '<section class="card"><div class="who"><span class="av">' + esc(initials(c.name)) + '</span><div><div class="n">' + esc(c.name) + '</div><div class="m">' + esc(c.subject || 'Nessun oggetto indicato') + '</div></div></div>' +
     '<div class="facts">' + f('Seguito da',c.owner) + f('Referente',c.ref) + f('Tel. referente',c.refPhone) + f('Email',c.email) + f('Telefono locale',c.phone) + f('Sito',c.site) + f('P. IVA / C.F.',c.vat) + f('Indirizzo',c.addr) + f('SDI',c.sdi) + f('PEC',c.pec) + f('Inizio',fmtDate(c.start)) + '</div></section>' +
-    '<section class="card' + (L ? ' locked' : '') + '"><h2>Voci del preventivo</h2><div id="items"></div><button class="add" id="addItem">' + ICON.plus.replace('<svg','<svg width="18" height="18"') + 'Aggiungi voce</button>' +
+    '<section class="card' + (L ? ' locked' : '') + '"><h2>Gestione annua e servizi</h2><div id="items"></div><label class="addsel"><span class="mini">Aggiungi voce</span><select class="in" id="addKind"><option value="">+ Aggiungi voce…</option>' + ADDABLE.map(k => '<option value="' + k + '">' + KINDS[k] + '</option>').join('') + '</select></label>' +
     '<div class="rates"><span class="lab">Numero di rate</span><div class="step"><button id="minus" aria-label="Una rata in meno">−</button><input id="n" type="number" inputmode="numeric" min="1" max="120" aria-label="Numero di rate"><button id="plus" aria-label="Una rata in più">+</button></div></div></section>' +
-    '<section class="result" aria-live="polite"><div class="cap">Totale</div><div class="big num" id="tot"></div><div class="rata"><span id="rlab"></span><b class="num" id="rval"></b></div></section>' +
+    '<section class="result" aria-live="polite"><div class="cap">Fattura · Totale</div><div class="big num" id="tot"></div><div class="rata"><span id="rlab"></span><b class="num" id="rval"></b></div></section>' +
+    '<section class="card' + (L ? ' locked' : '') + '"><h2>Costi extra a carico del cliente</h2><div id="extras"></div><p class="hint" style="margin:10px 0 0">Non inclusi nel totale: li paga il cliente.</p></section>' +
     '<button class="btn ghost wide gen" id="genBtn">' + (L ? 'Vedi contratto' : 'Genera preventivo') + '</button>' +
     (L ? '' : '<div class="actions"><div class="in-a"><button class="btn" id="sendQ">' + ICON.mail + 'Invia preventivo</button><button class="btn" id="sendC">' + ICON.mail + 'Invia contratto</button></div></div>');
   $('n').value = c.n;
@@ -463,7 +487,16 @@ function renderClient(c){
   $('n').addEventListener('input', e => { if (num(e.target.value) >= 1) { c.n = Math.min(120, Math.round(num(e.target.value))); update(c); } });
   $('minus').addEventListener('click', () => setN(c.n - 1));
   $('plus').addEventListener('click', () => setN(c.n + 1));
-  $('addItem').addEventListener('click', () => { const it = {id:c.nextItem++, desc:'', qty:1, price:0}; c.items.push(it); drawItems(c); update(c); $('d'+it.id).focus(); });
+  $('addKind').addEventListener('change', e => {
+    const k = e.target.value; if (!k) return;
+    const it = {id:c.nextItem++, kind:k, desc:'', qty:1, price:0}; c.items.push(it);
+    e.target.value = ''; drawItems(c); update(c);
+    const f = $(k === 'funzione' ? 'd' + it.id : 'p' + it.id); if (f) f.focus();
+  });
+  $('extras').addEventListener('input', e => {
+    const x = c.extras.find(x => 'x' + x.id === e.target.id); if (!x) return;
+    x.price = num(e.target.value); save(c);
+  });
   $('items').addEventListener('input', e => {
     const box = e.target.closest('.item'); if (!box) return;
     const it = c.items.find(x => x.id === +box.dataset.id); const k = e.target.dataset.f; if (!it || !k) return;
@@ -480,13 +513,19 @@ function renderClient(c){
 }
 function drawItems(c, L){
   const ro = L ? ' readonly' : '';
+  const head = it => it.kind === 'gestione' || it.kind === 'assistenza' || it.kind === 'sito'
+    ? '<div class="desc"><span class="kind">' + KINDS[it.kind] + '</span><button class="del" data-del="' + it.id + '" aria-label="Rimuovi la voce">×</button></div>'
+    : '<div class="desc"><span class="kind">' + KINDS[it.kind] + '</span><button class="del" data-del="' + it.id + '" aria-label="Rimuovi la voce">×</button></div>' +
+      '<input class="in" style="margin-top:8px" id="d' + it.id + '" data-f="desc" placeholder="' + (it.kind === 'funzione' ? 'Qual è la funzione aggiuntiva?' : 'Descrizione della voce') + '" aria-label="Descrizione"' + ro + '>';
   $('items').innerHTML = c.items.length ? c.items.map(it =>
-    '<div class="item" data-id="' + it.id + '"><div class="desc"><input class="in" id="d' + it.id + '" data-f="desc" placeholder="Descrizione della voce" aria-label="Descrizione"' + ro + '><button class="del" data-del="' + it.id + '" aria-label="Rimuovi la voce">×</button></div>' +
-    '<div class="row"><label><span class="lab">Qtà</span><input class="in r" id="q' + it.id + '" data-f="qty" type="number" inputmode="decimal" step="any" min="0"' + ro + '></label>' +
+    '<div class="item" data-id="' + it.id + '">' + head(it) +
+    '<div class="row"><label><span class="lab">' + (it.kind === 'gestione' ? 'Mesi' : 'Qtà') + '</span><input class="in r" id="q' + it.id + '" data-f="qty" type="number" inputmode="decimal" step="any" min="0"' + ro + '></label>' +
     '<label><span class="lab">Prezzo unitario</span><input class="in r" id="p' + it.id + '" data-f="price" type="number" inputmode="decimal" step="any"' + ro + '></label>' +
     '<div><span class="lab" style="text-align:right">Importo</span><span class="amt" id="a' + it.id + '"></span></div></div></div>').join('')
     : '<p class="hint" style="margin:0">Nessuna voce. Aggiungi la prima.</p>';
-  c.items.forEach(it => { $('d'+it.id).value = it.desc; $('q'+it.id).value = it.qty; $('p'+it.id).value = it.price; });
+  c.items.forEach(it => { if ($('d'+it.id)) $('d'+it.id).value = it.desc; $('q'+it.id).value = it.qty; $('p'+it.id).value = it.price || ''; $('p'+it.id).placeholder = '0'; });
+  $('extras').innerHTML = c.extras.map(x => '<div class="xrow"><label for="x' + x.id + '"></label><div class="money"><input class="in r" id="x' + x.id + '" type="number" inputmode="decimal" step="any" min="0" placeholder="0"' + ro + '><span>€</span></div></div>').join('');
+  c.extras.forEach(x => { $('extras').querySelector('label[for="x' + x.id + '"]').textContent = x.desc; $('x'+x.id).value = x.price || ''; });
   if (L) $('n').readOnly = true;
 }
 function update(c, noSave){
@@ -535,7 +574,7 @@ function clientForm(c){
     const v = {}; FIELDS.forEach(([k]) => { v[k] = $('f_'+k).value.trim(); });
     if (!v.name) { $('ferr').hidden = false; $('f_name').focus(); return; }
     if (isNew) {
-      const nc = norm(Object.assign({id:'c' + Date.now().toString(36), n:12, nextItem:2, status:'', items:[{id:1, desc:v.subject || '', qty:1, price:0}]}, v));
+      const nc = norm(Object.assign({id:'c' + Date.now().toString(36), n:12, nextItem:2, status:'', items:[Object.assign({id:1}, DEFAULT_GESTIONE)]}, v));
       clients.unshift(nc); save(nc); location.hash = 'cliente-' + nc.id;
     } else { Object.assign(c, v); save(c); route(); }
   });
