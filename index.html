@@ -167,6 +167,17 @@ button,input,textarea,select{font:inherit;color:inherit}
 .mgrid td.tot{background:transparent;font-weight:800}
 .mgrid tr.sum td,.mgrid tr.sum th{background:transparent;font-weight:800;border-top:1px solid var(--line)}
 @media(max-width:480px){.bv{display:none}}
+.evs{display:grid;gap:8px;margin-bottom:6px}
+.ev{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.evt{font-weight:800;color:var(--blue);font-size:14.5px}
+.evb b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.evb span{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evl{display:grid;place-items:center;width:36px;height:36px;color:var(--muted)}
+.sec{text-transform:none}
+.guests{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.guests .lab{width:100%;margin:0}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
 /* ricerca locale */
 .finder{background:var(--blue-soft);border-radius:16px;padding:14px;margin-bottom:4px}
 .finder .lab{color:var(--blue)}
@@ -462,7 +473,7 @@ function route(){
   const h = location.hash.slice(1);
   const c = h.startsWith('cliente-') ? find(h.slice(8)) : null;
   closeSheet();
-  if (c) renderClient(c); else if (h === 'bilancio') renderBalance(); else renderHome();
+  if (c) renderClient(c); else if (h === 'bilancio') renderBalance(); else if (h === 'calendario') renderCalendar(); else renderHome();
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0,0); });
 
@@ -483,7 +494,102 @@ function renderHome(){
   drawList();
 }
 function navTabs(cur){
-  return '<nav class="tabs" aria-label="Sezioni"><a href="#clienti"' + (cur === 'clienti' ? ' aria-current="page"' : '') + '>Clienti</a><a href="#bilancio"' + (cur === 'bilancio' ? ' aria-current="page"' : '') + '>Bilancio</a></nav>';
+  return '<nav class="tabs" aria-label="Sezioni">' + [['clienti','Clienti'],['calendario','Calendario'],['bilancio','Bilancio']].map(([k,l]) => '<a href="#' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + l + '</a>').join('') + '</nav>';
+}
+/* ---------- calendario ---------- */
+const CAL_TAG = 'Pirintivatore';
+const TEAM_GUESTS = [{name: 'Giacomo Langella', email: 'jackskycaptain@gmail.com'}, {name: 'Marco Langella', email: 'langella.marc0@gmail.com'}];
+let calState = 'idle', calEvents = [], calErr = '';
+const pad2 = n => String(n).padStart(2,'0');
+const localIso = d => d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':00';
+const evDate = v => v && v.length > 10 ? new Date(v) : null;
+const evDayKey = v => { const d = evDate(v); return d ? iso(d) : String(v).slice(0,10); };
+const evTime = v => { const d = evDate(v); return d ? pad2(d.getHours()) + ':' + pad2(d.getMinutes()) : ''; };
+const evStart = e => { const s = e.start || {}; return s.dateTime || s.date || e.startTime || ''; };
+const evEnd = e => { const s = e.end || {}; return s.dateTime || s.date || e.endTime || ''; };
+async function loadEvents(){
+  calState = 'loading'; calErr = ''; paintCal();
+  try {
+    const now = new Date();
+    const end = new Date(now); end.setDate(end.getDate() + 90);
+    const p = await call('Google Calendar', 'list_events', {startTime: localIso(now), endTime: localIso(end), fullText: CAL_TAG, orderBy: 'startTime', pageSize: 250});
+    const list = deep(p, 'events') || deep(p, 'items') || [];
+    calEvents = list.filter(e => evStart(e) && e.status !== 'cancelled' && (!evDate(evEnd(e)) || evDate(evEnd(e)) > now))
+      .sort((a,b) => (evDate(evStart(a)) || new Date(evStart(a))) - (evDate(evStart(b)) || new Date(evStart(b))));
+    calState = 'ok';
+  } catch(e) {
+    calState = 'err';
+    calErr = errText(Object.assign({server: 'Google Calendar'}, e));
+  }
+  paintCal();
+}
+function renderCalendar(){
+  $('top').className = 'top';
+  $('top').innerHTML = '<h1>Calendario</h1><button class="icon" id="calRef" aria-label="Aggiorna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>';
+  $('view').innerHTML = navTabs('calendario') + '<div id="cal"></div>' + (mcp ? '<button class="fab" id="newEv">' + ICON.plus + 'Appuntamento</button>' : '');
+  $('calRef').addEventListener('click', () => loadEvents());
+  if ($('newEv')) $('newEv').addEventListener('click', () => eventForm(null));
+  if (!mcp) { calState = 'off'; paintCal(); return; }
+  if (calState === 'idle' || calState === 'err' || calState === 'off') loadEvents(); else paintCal();
+}
+function paintCal(){
+  const box = $('cal'); if (!box) return;
+  if (calState === 'off') { box.innerHTML = '<div class="empty"><b>Calendario non collegato</b>Gli appuntamenti si vedono quando apri l\'app dentro Claude, collegata al tuo Google Calendar.</div>'; return; }
+  if (calState === 'loading' && !calEvents.length) { box.innerHTML = '<p class="hint">Carico gli appuntamenti…</p>'; return; }
+  if (calState === 'err') { box.innerHTML = '<p class="msg err"></p>'; box.firstChild.textContent = calErr; return; }
+  if (!calEvents.length) { box.innerHTML = '<div class="empty"><b>Nessun appuntamento</b>Nei prossimi 90 giorni non ci sono appuntamenti con i clienti.</div>'; return; }
+  const days = {};
+  calEvents.forEach(e => { const k = evDayKey(evStart(e)); (days[k] = days[k] || []).push(e); });
+  const todayK = iso(new Date());
+  box.innerHTML = Object.keys(days).sort().map(k => {
+    const d = new Date(k + 'T00:00');
+    const label = (k === todayK ? 'Oggi · ' : '') + d.toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long'});
+    return '<h2 class="sec"></h2>' + '<div class="evs">' + days[k].map(e => {
+      const st = evStart(e), en = evEnd(e), allDay = st.length === 10;
+      const t = allDay ? 'Tutto il giorno' : evTime(st) + (en.length > 10 ? '–' + evTime(en) : '');
+      return '<div class="ev"><span class="evt num">' + esc(t) + '</span><span class="evb"><b>' + esc(e.summary || 'Senza titolo') + '</b>' + (e.location ? '<span>' + esc(e.location) + '</span>' : '') + '</span>' + (safeUrl(e.htmlLink || e.viewUrl || '') ? '<a class="evl" href="' + esc(safeUrl(e.htmlLink || e.viewUrl)) + '" aria-label="Apri in Google Calendar">' + ICON.chev + '</a>' : '') + '</div>';
+    }).join('') + '</div>';
+  }).join('');
+  box.querySelectorAll('h2.sec').forEach((h,i) => { const k = Object.keys(days).sort()[i]; const d = new Date(k + 'T00:00'); h.textContent = (k === todayK ? 'Oggi · ' : '') + d.toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long'}); });
+}
+function eventForm(client){
+  const t = new Date(); t.setDate(t.getDate() + 1);
+  openSheet('Nuovo appuntamento',
+    '<form class="form" id="ef" novalidate>' +
+    '<label><span class="lab">Cliente</span><select class="in" id="e_cl"><option value="">Nessun cliente</option>' + clients.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>').join('') + '</select></label>' +
+    '<label><span class="lab">Titolo</span><input class="in" id="e_ti" placeholder="Es. Incontro per il preventivo"></label>' +
+    '<div class="two"><label><span class="lab">Giorno</span><input class="in" id="e_da" type="date"></label><label><span class="lab">Durata</span><select class="in" id="e_du"><option value="30">30 minuti</option><option value="60" selected>1 ora</option><option value="90">1 ora e mezza</option><option value="120">2 ore</option></select></label></div>' +
+    '<div class="two"><label><span class="lab">Ora</span><input class="in" id="e_ti2" type="time" value="10:00"></label><label><span class="lab">Luogo</span><input class="in" id="e_lo"></label></div>' +
+    '<label><span class="lab">Note</span><textarea class="in" id="e_no" style="min-height:70px"></textarea></label>' +
+    '<div class="guests"><span class="lab">Invita</span>' + TEAM_GUESTS.map((g,i) => '<label class="chk"><input type="checkbox" id="e_g' + i + '"> ' + esc(g.name) + '</label>').join('') + '</div>' +
+    '<p class="hint">Va nel tuo Google Calendar e compare qui finché non è passato.</p>' +
+    '<div class="btns"><button class="btn" type="submit" id="e_go">Aggiungi al calendario</button></div><div id="conf"></div></form>');
+  $('e_da').value = iso(t);
+  const fillFrom = c => { if (!c) return; if (!$('e_ti').value || $('e_ti').dataset.auto) { $('e_ti').value = 'Incontro con ' + c.name; $('e_ti').dataset.auto = '1'; } if (!$('e_lo').value || $('e_lo').dataset.auto) { $('e_lo').value = c.addr || ''; $('e_lo').dataset.auto = '1'; } };
+  if (client) { $('e_cl').value = client.id; fillFrom(client); }
+  $('e_cl').addEventListener('change', e => fillFrom(find(e.target.value)));
+  $('e_ti').addEventListener('input', e => { delete e.target.dataset.auto; });
+  $('e_lo').addEventListener('input', e => { delete e.target.dataset.auto; });
+  $('ef').addEventListener('submit', async e => {
+    e.preventDefault();
+    const title = $('e_ti').value.trim(), day = $('e_da').value, time = $('e_ti2').value;
+    if (!title || !day || !time) { showMsg('Inserisci titolo, giorno e ora.', true); return; }
+    const start = new Date(day + 'T' + time + ':00'), end = new Date(start.getTime() + (+$('e_du').value) * 60000);
+    const c = find($('e_cl').value);
+    $('e_go').disabled = true; $('e_go').textContent = 'Aggiungo…'; busy = true;
+    try {
+      const desc = [CAL_TAG, c ? 'Cliente: ' + c.name + (c.ref ? ' (' + c.ref + ')' : '') + (c.refPhone || c.phone ? ' · ' + (c.refPhone || c.phone) : '') : '', $('e_no').value.trim()].filter(Boolean).join('\n\n');
+      const guests = TEAM_GUESTS.filter((g,i) => $('e_g' + i).checked).map(g => ({email: g.email, displayName: g.name}));
+      const ev = {summary: title, startTime: localIso(start), endTime: localIso(end), location: $('e_lo').value.trim(), description: desc};
+      if (guests.length) ev.attendees = guests;
+      await call('Google Calendar', 'create_event', ev);
+      busy = false; closeSheet(); calState = 'idle';
+      location.hash === '#calendario' ? renderCalendar() : (location.hash = 'calendario');
+    } catch(err) {
+      busy = false; $('e_go').disabled = false; $('e_go').textContent = 'Aggiungi al calendario';
+      showMsg('Non aggiunto. ' + errText(Object.assign({server: 'Google Calendar'}, err)), true);
+    }
+  });
 }
 /* ---------- bilancio ---------- */
 const FIRST_YEAR = 2027;
@@ -585,10 +691,12 @@ function renderClient(c){
     '<section class="result" aria-live="polite"><div class="cap">Fattura · Totale</div><div class="big num" id="tot"></div><div class="rata" id="rbox"><span id="rlab"></span><b class="num" id="rval"></b></div><div class="rata" id="obox"><span>Una tantum</span><b class="num" id="oval"></b></div></section>' +
     '<section class="card' + (L ? ' locked' : '') + '"><h2>Costi extra a carico del cliente</h2><div id="extras"></div><p class="hint" style="margin:10px 0 0">Non inclusi nel totale: li paga il cliente.</p></section>' +
     '<button class="btn ghost wide gen" id="genBtn">' + (L ? 'Vedi contratto' : 'Genera preventivo') + '</button>' +
+    (mcp ? '<button class="btn ghost wide gen" id="apptBtn">Fissa un appuntamento</button>' : '') +
     (L ? '' : '<div class="actions"><div class="in-a" id="acts"></div></div>');
   $('n').value = c.n;
   drawItems(c, L);
   update(c, true);
+  if ($('apptBtn')) $('apptBtn').addEventListener('click', () => eventForm(c));
   if ($('confirmBtn')) $('confirmBtn').addEventListener('click', e => {
     const b = e.currentTarget;
     if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tocca di nuovo per confermare'; return; }
