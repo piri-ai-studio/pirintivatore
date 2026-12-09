@@ -200,6 +200,11 @@ button,input,textarea,select{font:inherit;color:inherit}
 textarea.in{min-height:96px;resize:vertical;line-height:1.45}
 .doc{background:var(--card);border-radius:16px;padding:20px;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:var(--shadow)}
 .hint{font-size:13px;color:var(--muted)}
+.upd{padding:10px 0;border-bottom:1px solid var(--line)}
+.upd:first-child{padding-top:0}.upd:last-child{border-bottom:0}
+.updh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.upd p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+.upd .del{width:auto;min-width:44px;font-size:18px}
 .btns{display:grid;gap:10px;margin-top:14px}
 @media(max-width:480px){.actions .btn svg{display:none}.item .row:not(.once){grid-template-columns:64px minmax(0,1fr) minmax(0,1fr)}.form .two,.facts{grid-template-columns:minmax(0,1fr)}.cl{grid-template-columns:44px minmax(0,1fr) auto;gap:12px}.av{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){.sheet{animation:none}.cl{transition:none}}
@@ -231,7 +236,7 @@ const G = {
   folder: '1uw7GG4KODTTFAv8DRPUrdvN90UEtzPVV',
   quotes: '17-dloLqKJVL7dtlTT0FR3BycTCqGjljA'
 };
-const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','extras','quoteUrl','savedAt','quoteHash'];
+const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','extras','quoteUrl','savedAt','quoteHash','updates'];
 const TEAM = ['Matteo']; // chi segue i clienti: aggiungi qui altri nomi
 
 const ICON = {
@@ -270,12 +275,18 @@ const KINDS = {gestione:'Gestione mensile', funzione:'Funzione aggiuntiva', assi
 const ADDABLE = ['assistenza','gestione','funzione','sito'];
 const DEFAULT_GESTIONE = {kind:'assistenza', qty:12, price:350};
 const DEFAULT_EXTRAS = [{id:1, desc:'Dominio', price:0}, {id:2, desc:'Email', price:0}];
+/* Regole dei preventivi: si parte dal 1° gennaio dell'anno dopo; IVA non dovuta (regime forfettario) */
+const nextJan1 = () => (new Date().getFullYear() + 1) + '-01-01';
+const IVA_NOTE = 'Operazione senza applicazione dell’IVA ai sensi dell’art. 1, commi 54-89, Legge 190/2014 (regime forfettario): IVA non dovuta.';
+const startTxt = c => /^\d{4}-\d{2}-\d{2}$/.test(c.start) ? 'dal ' + fmtDate(c.start).replace(/^1 /, '1° ') : '';
 const itemName = it => it.kind === 'funzione' ? 'Funzione aggiuntiva' + (it.desc ? ': ' + it.desc : '') : it.kind === 'altro' ? (it.desc || 'Voce') : KINDS[it.kind];
 function norm(c){
   c.items = Array.isArray(c.items) ? c.items.map((it,i) => ({id: +it.id || i+1, kind: KINDS[it.kind] ? it.kind : (/^gestione mensile$/i.test(it.desc||'') ? 'gestione' : 'altro'), desc: String(it.desc||''), qty: num(it.qty), price: num(it.price), once: !!it.once})) : [];
   if (!c.items.length && !c.status) c.items = [Object.assign({id:1}, DEFAULT_GESTIONE)];
   if (typeof c.extras === 'string') { try { c.extras = JSON.parse(c.extras || '[]'); } catch(e) { c.extras = []; } }
   c.extras = Array.isArray(c.extras) && c.extras.length ? c.extras.map((x,i) => ({id: +x.id || i+1, desc: String(x.desc||''), price: num(x.price)})) : DEFAULT_EXTRAS.map(x => Object.assign({}, x));
+  if (typeof c.updates === 'string') { try { c.updates = JSON.parse(c.updates || '[]'); } catch(e) { c.updates = []; } }
+  c.updates = Array.isArray(c.updates) ? c.updates.map((u,i) => ({id: String(u.id || 'u' + i), date: String(u.date || ''), text: String(u.text || '')})).filter(u => u.text) : [];
   c.n = Math.min(120, Math.max(1, Math.round(num(c.n)) || 1));
   c.nextItem = Math.max(c.items.reduce((m,it) => Math.max(m,it.id), 0) + 1, +c.nextItem || 1);
   ['name','ref','email','phone','vat','addr','subject','start','notes','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','quoteUrl','savedAt','quoteHash'].forEach(k => { c[k] = String(c[k] ?? ''); });
@@ -330,7 +341,7 @@ const inWords = x => { const c = Math.round(x*100); return words(Math.floor(c/10
 function quoteText(c){
   const lines = c.items.map(it => '• ' + itemName(it) + ' — ' + itemLine(it)).join('\n');
   return 'PREVENTIVO\n' + today() + '\n\nPer: ' + c.name + (c.ref ? ' (alla c.a. di ' + c.ref + ')' : '') + (c.subject ? '\nOggetto: ' + c.subject : '') +
-    '\n\n' + (lines || 'Nessuna voce') + '\n\nTotale: ' + euro(total(c)) + '\nPagamento: ' + rateTxt(c) + '\n\nImporti senza IVA.' + (extrasTxt(c) ? '\n\n' + extrasTxt(c) : '');
+    '\n\n' + (lines || 'Nessuna voce') + '\n\nTotale: ' + euro(total(c)) + '\nPagamento: ' + rateTxt(c) + (startTxt(c) ? '\nInizio: ' + startTxt(c) : '') + (c.notes ? '\n' + c.notes : '') + '\n\n' + IVA_NOTE + (extrasTxt(c) ? '\n\n' + extrasTxt(c) : '');
 }
 function extrasTxt(c){
   const xs = c.extras.filter(x => x.desc);
@@ -345,7 +356,7 @@ function quoteHtml(c){
     '<p><b>Per:</b> ' + e(committente(c)) + (c.subject ? '<br><b>Oggetto:</b> ' + e(c.subject) : '') + '</p>' +
     '<table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr><th align="left">Voce</th><th align="left">Dettaglio</th><th align="right">Importo</th></tr>' + rows +
     '<tr><td colspan="2"><b>Totale</b></td><td style="text-align:right"><b>' + e(euro(total(c))) + '</b></td></tr></table>' +
-    '<p><b>Pagamento:</b> ' + e(rateTxt(c)) + '</p><p>Importi senza IVA.</p>' +
+    '<p><b>Pagamento:</b> ' + e(rateTxt(c)) + '</p>' + (startTxt(c) ? '<p><b>Inizio:</b> ' + e(startTxt(c)) + '</p>' : '') + (c.notes ? '<p>' + e(c.notes) + '</p>' : '') + '<p>' + e(IVA_NOTE) + '</p>' +
     (extrasTxt(c) ? '<p>' + e(extrasTxt(c)) + '</p>' : '') +
     '<p>Catalano Matteo, P.IVA 01766080053<br>matteocatalano@protonmail.com</p></body></html>';
 }
@@ -360,7 +371,7 @@ function fills(c){
     DESCRIZIONE: its.map(it => it.once ? 'Una tantum' : numF.format(num(it.qty)) + ' × ' + euro(num(it.price))).join('\n'),
     COSTO: its.map(it => euro(amount(it))).join('\n'),
     TOTALE: euro(total(c)), TOTALE_LETTERE: inWords(total(c)), PAGAMENTO: rateTxt(c),
-    NOTE: (extrasTxt(c) ? '\n\n' + extrasTxt(c).replace('del cliente', 'del Committente') : '') + (c.notes ? '\n\nCondizioni particolari: ' + c.notes : '')
+    NOTE: (startTxt(c) ? '\n\nDecorrenza: il presente contratto decorre ' + startTxt(c) + '.' : '') + (extrasTxt(c) ? '\n\n' + extrasTxt(c).replace('del cliente', 'del Committente') : '') + (c.notes ? '\n\nCondizioni particolari: ' + c.notes : '') + '\n\n' + IVA_NOTE
   };
 }
 function contractText(c){
@@ -411,7 +422,7 @@ function toRow(c){
 function toRowRaw(c){
   return [c.id, c.name, c.ref, c.email, c.phone, c.vat, c.addr, c.subject, c.start, c.notes,
     JSON.stringify(c.items), c.n, Math.round(total(c)*100)/100, Math.round(rata(c)*100)/100,
-    c.status === 'confermato' ? 'In lavorazione' : c.status === 'contratto' ? 'In attesa di risposta (contratto)' : c.status === 'preventivo' ? 'In attesa di risposta (preventivo)' : c.status === 'pronto' ? 'Da mandare' : 'In elaborazione', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone, c.sdi, c.pec, c.confirmedAt, c.end, JSON.stringify(c.extras), c.quoteUrl, c.savedAt, c.quoteHash];
+    c.status === 'confermato' ? 'In lavorazione' : c.status === 'contratto' ? 'In attesa di risposta (contratto)' : c.status === 'preventivo' ? 'In attesa di risposta (preventivo)' : c.status === 'pronto' ? 'Da mandare' : 'In elaborazione', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone, c.sdi, c.pec, c.confirmedAt, c.end, JSON.stringify(c.extras), c.quoteUrl, c.savedAt, c.quoteHash, JSON.stringify(c.updates)];
 }
 function fromRow(r){
   const o = {}; COLS.forEach((k,i) => { o[k] = r[i] ?? ''; });
@@ -431,14 +442,14 @@ async function push(c){
   if (!rowOf[c.id]) rowOf[c.id] = nextRow++;
   const r = rowOf[c.id];
   try {
-    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':AB' + r, values: [toRow(c)]});
+    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':AC' + r, values: [toRow(c)]});
     setSync('on', 'Salvato su Google Sheets');
   } catch(e) { setSync('err', errText(e)); }
 }
 async function clearRow(id){
   if (!mcp || !rowOf[id]) return;
   const r = rowOf[id]; delete rowOf[id];
-  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':AB' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
+  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':AC' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
 }
 function setSync(state, msg){
   syncState = state; syncMsg = msg;
@@ -454,7 +465,7 @@ async function connect(){
   if (!mcp) { setSync('local', 'Clienti salvati in questo browser'); return; }
   setSync('local', 'Collegamento a Google Sheets…');
   try {
-    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:AB'});
+    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:AC'});
     const vals = deep(p, 'values') || [];
     const fromSheet = [];
     vals.forEach((r,i) => { if (r && r[0]) { const c = fromRow(r); rowOf[c.id] = i + 2; fromSheet.push(c); } });
@@ -686,6 +697,7 @@ function renderClient(c){
      : '') +
     '<section class="card"><div class="who"><span class="av">' + esc(initials(c.name)) + '</span><div><div class="n">' + esc(c.name) + '</div><div class="m">' + esc(c.subject || 'Nessun oggetto indicato') + '</div></div></div>' +
     '<div class="facts">' + f('Seguito da',c.owner) + f('Referente',c.ref) + f('Tel. referente',c.refPhone) + f('Email',c.email) + f('Telefono locale',c.phone) + f('Sito',c.site) + f('P. IVA / C.F.',c.vat) + f('Indirizzo',c.addr) + f('SDI',c.sdi) + f('PEC',c.pec) + f('Inizio',fmtDate(c.start)) + '</div>' + (qlink || link ? '<p class="doclinks">' + (qlink ? '<a href="' + esc(qlink) + '">Preventivo su Drive</a>' : '') + (link ? '<a href="' + esc(link) + '">Contratto su Drive</a>' : '') + '</p>' : '') + '</section>' +
+    '<section class="card"><h2>Aggiornamenti</h2><div id="upd"></div><button class="add" id="addUpd">' + ICON.plus + 'Aggiungi aggiornamento</button></section>' +
     '<section class="card' + (L ? ' locked' : '') + '"><h2>Gestione annua e servizi</h2><div id="items"></div><label class="addsel"><span class="mini">Aggiungi voce</span><select class="in" id="addKind"><option value="">+ Aggiungi voce…</option>' + ADDABLE.map(k => '<option value="' + k + '">' + KINDS[k] + '</option>').join('') + '</select></label>' +
     '<div class="rates"><span class="lab">Numero di rate</span><div class="step"><button id="minus" aria-label="Una rata in meno">−</button><input id="n" type="number" inputmode="numeric" min="1" max="120" aria-label="Numero di rate"><button id="plus" aria-label="Una rata in più">+</button></div></div></section>' +
     '<section class="result" aria-live="polite"><div class="cap">Fattura · Totale</div><div class="big num" id="tot"></div><div class="rata" id="rbox"><span id="rlab"></span><b class="num" id="rval"></b></div><div class="rata" id="obox"><span>Una tantum</span><b class="num" id="oval"></b></div></section>' +
@@ -696,6 +708,13 @@ function renderClient(c){
   $('n').value = c.n;
   drawItems(c, L);
   update(c, true);
+  drawUpdates(c);
+  $('upd').addEventListener('click', e => {
+    const b = e.target.closest('[data-delu]'); if (!b) return;
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Elimina?'; return; }
+    c.updates = c.updates.filter(u => u.id !== b.dataset.delu); save(c); drawUpdates(c);
+  });
+  $('addUpd').addEventListener('click', () => updForm(c));
   if ($('apptBtn')) $('apptBtn').addEventListener('click', () => eventForm(c));
   if ($('confirmBtn')) $('confirmBtn').addEventListener('click', e => {
     const b = e.currentTarget;
@@ -760,6 +779,22 @@ function drawItems(c, L){
   $('extras').innerHTML = c.extras.map(x => '<div class="xrow"><label for="x' + x.id + '"></label><div class="money"><input class="in r" id="x' + x.id + '" type="number" inputmode="decimal" step="any" min="0" placeholder="0"' + ro + '><span>€</span></div></div>').join('');
   c.extras.forEach(x => { $('extras').querySelector('label[for="x' + x.id + '"]').textContent = x.desc; $('x'+x.id).value = x.price || ''; });
   if (L) $('n').readOnly = true;
+}
+function drawUpdates(c){
+  const box = $('upd'); if (!box) return;
+  const list = c.updates.slice().sort((a,b) => b.date.localeCompare(a.date));
+  box.innerHTML = list.length ? list.map(u => '<div class="upd"><div class="updh"><span class="evt">' + esc(u.date ? fmtDate(u.date) : 'Senza data') + '</span><button class="del" data-delu="' + esc(u.id) + '" aria-label="Elimina aggiornamento">×</button></div><p></p></div>').join('') : '<p class="hint" style="margin:0">Nessun aggiornamento.</p>';
+  box.querySelectorAll('.upd p').forEach((p,i) => { p.textContent = list[i].text; });
+}
+function updForm(c){
+  openSheet('Nuovo aggiornamento', '<form class="form" id="uf" novalidate><label><span class="lab">Data</span><input class="in" id="u_da" type="date"></label><label><span class="lab">Cosa è successo</span><textarea class="in" id="u_tx" placeholder="Es. Sentito il cliente, parlato di…"></textarea></label><div class="btns"><button class="btn" type="submit">Aggiungi</button></div></form>');
+  $('u_da').value = iso(new Date());
+  $('uf').addEventListener('submit', e => {
+    e.preventDefault();
+    const t = $('u_tx').value.trim(); if (!t) { $('u_tx').focus(); return; }
+    c.updates.push({id: 'u' + Date.now().toString(36), date: $('u_da').value, text: t});
+    save(c); closeSheet(); drawUpdates(c);
+  });
 }
 function drawActions(c){
   const box = $('acts'); if (!box) return;
@@ -838,7 +873,7 @@ function clientForm(c){
     '<form class="form" id="cf" novalidate>' + (mcp ? '<div class="finder"><label><span class="lab">Cerca il locale su Mapbox</span><input class="in" id="fq" type="search" placeholder="Es. Black Sheep Asti" autocomplete="off"></label><div class="res" id="fres"></div></div>' : '') + FIELDS.map(fld).join('') + '<p class="hint" id="ferr" hidden>Inserisci almeno il nome del cliente.</p>' +
     '<div class="btns"><button class="btn" type="submit">' + (isNew ? 'Crea cliente' : 'Salva') + '</button>' +
     (isNew ? '' : '<button class="btn danger" type="button" id="delC">Elimina cliente</button>') + '</div></form>');
-  FIELDS.forEach(([k]) => { $('f_'+k).value = d[k] || (k === 'owner' ? TEAM[0] : ''); });
+  FIELDS.forEach(([k]) => { $('f_'+k).value = d[k] || (k === 'owner' ? TEAM[0] : k === 'start' && isNew ? nextJan1() : ''); });
   if (mcp) setupFinder();
   $('cf').addEventListener('submit', e => {
     e.preventDefault();
