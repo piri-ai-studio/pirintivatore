@@ -144,7 +144,21 @@ button,input,textarea,select{font:inherit;color:inherit}
 .kpi.all span,.kpi.all small{color:inherit;opacity:.85}
 .kpi.all b{font-size:clamp(34px,9vw,46px)}
 .kpi.ok b{color:var(--blue)}.kpi.wait b{color:var(--amber)}
-:root{--amber:light-dark(#C27803,#F2B24C);--amber-soft:light-dark(#FDF0D5,#3A2C12)}
+:root{--amber:light-dark(#C27803,#F2B24C);--amber-soft:light-dark(#FDF0D5,#3A2C12);
+  --matteo:light-dark(#A8714B,#D6A07A);--matteo-soft:light-dark(#F1E6DD,#33281F);
+  --marco:light-dark(#4D6655,#9DB5A3);--marco-soft:light-dark(#E2E9E4,#1F2B24)}
+.av.matteo{background:var(--matteo-soft);color:var(--matteo)}.av.marco{background:var(--marco-soft);color:var(--marco)}
+.own{display:inline-flex;align-items:center;gap:6px}.own i{width:9px;height:9px;border-radius:50%;flex:none}
+.own.matteo i,.legend .matteo,.bstack .matteo{background:var(--matteo)}.own.marco i,.legend .marco,.bstack .marco{background:var(--marco)}
+.bstack .matteo.w{background:color-mix(in srgb,var(--matteo) 40%,transparent)}.bstack .marco.w{background:color-mix(in srgb,var(--marco) 40%,transparent)}
+.legend .wtone{background:color-mix(in srgb,var(--muted) 40%,transparent)}.legend .otone{background:var(--muted)}
+.owners{display:flex;gap:16px;margin:-4px 2px 12px;font-size:13px;color:var(--muted)}
+.kpi.matteo b{color:var(--matteo)}.kpi.marco b{color:var(--marco)}
+.kpi .split{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}
+.mgrid td.matteo{background:var(--matteo-soft);color:var(--matteo);font-weight:700}.mgrid td.marco{background:var(--marco-soft);color:var(--marco);font-weight:700}
+.mgrid td.w{background:transparent!important;box-shadow:inset 0 0 0 1.5px currentColor;font-weight:600}
+.mgrid tbody th .own{margin-right:6px}
+
 .bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:190px;align-items:end}
 .bcol{display:flex;flex-direction:column;align-items:center;height:100%;gap:4px}
 .bstack{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;border-radius:6px;overflow:hidden;background:var(--soft)}
@@ -167,6 +181,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 .mgrid td.tot{background:transparent;font-weight:800}
 .mgrid tr.sum td,.mgrid tr.sum th{background:transparent;font-weight:800;border-top:1px solid var(--line)}
 @media(max-width:480px){.bv{display:none}}
+.legend{flex-wrap:wrap;gap:8px 16px}.legend span{white-space:nowrap}.legend i{flex:none}.kpi span.own{display:inline-flex}
+.mgrid td.matteo.w{color:var(--matteo)}.mgrid td.marco.w{color:var(--marco)}
 .evs{display:grid;gap:8px;margin-bottom:6px}
 .ev{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
 .evt{font-weight:800;color:var(--blue);font-size:14.5px}
@@ -237,7 +253,9 @@ const G = {
   quotes: '17-dloLqKJVL7dtlTT0FR3BycTCqGjljA'
 };
 const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','extras','quoteUrl','savedAt','quoteHash','updates'];
-const TEAM = ['Matteo']; // chi segue i clienti: aggiungi qui altri nomi
+const TEAM = ['Matteo', 'Marco']; // chi segue i clienti: aggiungi qui altri nomi
+const ownerKey = c => (c && c.owner === 'Marco') ? 'marco' : 'matteo';
+const ownerName = k => k === 'marco' ? 'Marco' : 'Matteo';
 
 const ICON = {
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
@@ -494,6 +512,7 @@ function renderHome(){
   $('view').innerHTML = navTabs('clienti') +
     '<p class="sync" id="sync"></p>' +
     '<label class="search">' + ICON.search + '<input id="q" type="search" placeholder="Cerca un cliente" aria-label="Cerca un cliente"></label>' +
+    '<p class="owners">' + TEAM.map(n => '<span class="own ' + (n === 'Marco' ? 'marco' : 'matteo') + '"><i></i>' + esc(n) + '</span>').join('') + '</p>' +
     '<div class="list" id="list"></div>' +
     (mcp ? '<p class="note"><a href="' + G.sheetUrl + '" style="color:var(--blue);font-weight:600">Apri il foglio clienti</a></p>' : '') +
     '<button class="fab" id="newBtn">' + ICON.plus + 'Nuovo cliente</button>';
@@ -621,28 +640,30 @@ function renderBalance(){
   $('top').className = 'top';
   $('top').innerHTML = '<h1>Bilancio ' + yearSel + '</h1><div class="yr"><button class="icon" id="yPrev" aria-label="Anno precedente"' + (yearSel <= FIRST_YEAR ? ' disabled' : '') + '>' + ICON.back + '</button><button class="icon" id="yNext" aria-label="Anno successivo">' + ICON.chev + '</button></div>';
   const Y = yearSel;
-  const rows = clients.filter(c => group(c) !== 'elab').map(c => ({c, ok: group(c) === 'lav', m: monthsFor(c, Y)})).map(r => Object.assign(r, {t: r.m.reduce((a,b) => a+b, 0)})).filter(r => r.t > 0)
-    .sort((a,b) => (b.ok - a.ok) || (b.t - a.t));
+  const OWN = ['matteo','marco'];
+  const rows = clients.filter(c => group(c) !== 'elab').map(c => ({c, o: ownerKey(c), ok: group(c) === 'lav', m: monthsFor(c, Y)})).map(r => Object.assign(r, {t: r.m.reduce((a,b) => a+b, 0)})).filter(r => r.t > 0)
+    .sort((a,b) => (OWN.indexOf(a.o) - OWN.indexOf(b.o)) || (b.ok - a.ok) || (b.t - a.t));
   const sum = f => rows.filter(f).reduce((a,r) => a + r.t, 0);
   const ok = sum(r => r.ok), wait = sum(r => !r.ok), all = ok + wait;
-  const mOk = Array(12).fill(0), mWait = Array(12).fill(0);
-  rows.forEach(r => r.m.forEach((v,i) => { (r.ok ? mOk : mWait)[i] += v; }));
-  const peak = Math.max(1, ...mOk.map((v,i) => v + mWait[i]));
+  const per = {};
+  OWN.forEach(o => { per[o] = {ok: sum(r => r.o === o && r.ok), wait: sum(r => r.o === o && !r.ok), n: rows.filter(r => r.o === o).length, m: {ok: Array(12).fill(0), w: Array(12).fill(0)}}; });
+  rows.forEach(r => r.m.forEach((v,i) => { per[r.o].m[r.ok ? 'ok' : 'w'][i] += v; }));
+  const mTot = MONTHS.map((x,i) => OWN.reduce((a,o) => a + per[o].m.ok[i] + per[o].m.w[i], 0));
+  const peak = Math.max(1, ...mTot);
   const nElab = clients.filter(c => group(c) === 'elab').length;
-  const nOk = rows.filter(r => r.ok).length, nWait = rows.length - nOk;
   $('view').innerHTML = navTabs('bilancio') +
     '<section class="kpis">' +
-      '<div class="kpi all"><span>In prospettiva</span><b class="num">' + eur0.format(all) + '</b><small>' + (all ? eur0.format(all/12) + ' al mese in media' : 'Nessun incasso previsto') + '</small></div>' +
-      '<div class="kpi ok"><span>Confermato</span><b class="num">' + eur0.format(ok) + '</b><small>' + nOk + (nOk === 1 ? ' cliente' : ' clienti') + ' in lavorazione</small></div>' +
-      '<div class="kpi wait"><span>In conferma</span><b class="num">' + eur0.format(wait) + '</b><small>' + nWait + (nWait === 1 ? ' cliente' : ' clienti') + ' da confermare</small></div>' +
+      '<div class="kpi all"><span>In prospettiva</span><b class="num">' + eur0.format(all) + '</b><small>' + (all ? 'Confermato ' + eur0.format(ok) + ' · in conferma ' + eur0.format(wait) + ' · ' + eur0.format(all/12) + ' al mese in media' : 'Nessun incasso previsto') + '</small></div>' +
+      OWN.map(o => '<div class="kpi ' + o + '"><span class="own ' + o + '"><i></i>' + ownerName(o) + '</span><b class="num">' + eur0.format(per[o].ok + per[o].wait) + '</b><small class="split"><span>Confermato ' + eur0.format(per[o].ok) + '</span><span>In conferma ' + eur0.format(per[o].wait) + '</span></small></div>').join('') +
     '</section>' +
-    '<section class="card"><h2>Mese per mese</h2><div class="bars" role="img" aria-label="Incassi previsti per mese, confermati e in conferma">' +
-      MONTHS.map((mn,i) => '<div class="bcol"><div class="bstack"><i class="w" style="height:' + (mWait[i]/peak*100).toFixed(2) + '%"></i><i class="o" style="height:' + (mOk[i]/peak*100).toFixed(2) + '%"></i></div><span class="bl">' + mn[0] + '</span><span class="bv num">' + (mOk[i] + mWait[i] ? n0.format(mOk[i] + mWait[i]) : '') + '</span></div>').join('') +
-    '</div><p class="legend"><span><i class="o"></i>Confermato</span><span><i class="w"></i>In conferma</span></p></section>' +
+    '<section class="card"><h2>Mese per mese</h2><div class="bars" role="img" aria-label="Incassi previsti per mese, divisi tra Matteo e Marco, confermati e in conferma">' +
+      MONTHS.map((mn,i) => '<div class="bcol"><div class="bstack">' + OWN.slice().reverse().map(o => '<i class="' + o + ' w" style="height:' + (per[o].m.w[i]/peak*100).toFixed(2) + '%"></i><i class="' + o + '" style="height:' + (per[o].m.ok[i]/peak*100).toFixed(2) + '%"></i>').join('') + '</div><span class="bl">' + mn[0] + '</span><span class="bv num">' + (mTot[i] ? n0.format(mTot[i]) : '') + '</span></div>').join('') +
+    '</div><p class="legend"><span><i class="matteo"></i>Matteo</span><span><i class="marco"></i>Marco</span><span><i class="otone"></i>Pieno: confermato</span><span><i class="wtone"></i>Chiaro: in conferma</span></p></section>' +
     '<section class="card"><h2>Clienti e mesi</h2>' + (rows.length
       ? '<div class="scroll grid-wrap"><table class="mgrid"><thead><tr><th>Cliente</th>' + MONTHS.map(m => '<th>' + m + '</th>').join('') + '<th>Totale</th></tr></thead><tbody>' +
-        rows.map(r => '<tr><th><a href="#cliente-' + esc(r.c.id) + '">' + esc(r.c.name) + '</a></th>' + r.m.map(v => '<td class="' + (v ? (r.ok ? 'o' : 'w') : '') + '">' + (v ? n0.format(v) : '') + '</td>').join('') + '<td class="tot num">' + n0.format(r.t) + '</td></tr>').join('') +
-        '<tr class="sum"><th>Totale</th>' + MONTHS.map((m,i) => '<td>' + (mOk[i] + mWait[i] ? n0.format(mOk[i] + mWait[i]) : '') + '</td>').join('') + '<td class="tot num">' + n0.format(all) + '</td></tr></tbody></table></div>'
+        rows.map(r => '<tr><th><span class="own ' + r.o + '" title="' + ownerName(r.o) + '"><i></i></span><a href="#cliente-' + esc(r.c.id) + '">' + esc(r.c.name) + '</a></th>' + r.m.map(v => '<td class="' + (v ? r.o + (r.ok ? '' : ' w') : '') + '">' + (v ? n0.format(v) : '') + '</td>').join('') + '<td class="tot num">' + n0.format(r.t) + '</td></tr>').join('') +
+        '<tr class="sum"><th>Totale</th>' + mTot.map(v => '<td>' + (v ? n0.format(v) : '') + '</td>').join('') + '<td class="tot num">' + n0.format(all) + '</td></tr></tbody></table></div>' +
+        '<p class="legend"><span><i class="matteo"></i>Matteo</span><span><i class="marco"></i>Marco</span><span>Cella piena: confermato · bordo: in conferma</span></p>'
       : '<p class="hint" style="margin:0">Nessun cliente confermato o da confermare con incassi nel ' + Y + '.</p>') +
     '<p class="hint" style="margin:12px 0 0">Importi in euro senza IVA. Le rate partono dalla data di inizio del cliente, o da gennaio ' + FIRST_YEAR + ' se non è indicata.' + (nElab ? ' ' + nElab + (nElab === 1 ? ' cliente in elaborazione non è contato.' : ' clienti in elaborazione non sono contati.') : '') + '</p></section>' +
     (mcp ? '<p class="note"><a href="' + G.sheetUrl + '" style="color:var(--blue);font-weight:600">Apri il foglio clienti</a></p>' : '');
@@ -656,9 +677,9 @@ function drawList(){
   const sub = c => c.status === 'confermato' ? (c.end ? 'Scade il ' + fmtDate(c.end) : 'Scadenza da indicare')
     : c.status === 'pronto' ? 'Preventivo salvato' + (c.savedAt ? ' il ' + fmtDate(c.savedAt) : '') + ', da mandare'
     : c.status ? (c.status === 'contratto' ? 'Contratto inviato' : 'Preventivo inviato') + (c.sentAt ? ' il ' + fmtDate(c.sentAt) : '')
-    : [c.ref || c.email, c.owner ? 'segue ' + c.owner : ''].filter(Boolean).join(' · ') || 'Nessun contatto';
+    : c.ref || c.email || 'Nessun contatto';
   const card = c =>
-    '<button class="cl" data-id="' + esc(c.id) + '"><span class="av">' + esc(initials(c.name)) + '</span>' +
+    '<button class="cl" data-id="' + esc(c.id) + '"><span class="av ' + ownerKey(c) + '" title="Segue ' + esc(c.owner) + '">' + esc(initials(c.name)) + '</span>' +
     '<span><span class="n" style="display:block">' + esc(c.name || 'Senza nome') + '</span><span class="m" style="display:block">' + esc(sub(c)) + '</span></span>' +
     '<span class="side">' + ICON.chev + '</span></button>';
   if (rows.length) {
@@ -695,7 +716,7 @@ function renderClient(c){
      : c.status === 'pronto'
        ? '<div class="lockbar"><div><b>Da mandare</b>Preventivo salvato' + (c.savedAt ? ' il ' + esc(fmtDate(c.savedAt)) : '') + '. Tocca «Manda preventivo» per inviarlo.</div></div>'
      : '') +
-    '<section class="card"><div class="who"><span class="av">' + esc(initials(c.name)) + '</span><div><div class="n">' + esc(c.name) + '</div><div class="m">' + esc(c.subject || 'Nessun oggetto indicato') + '</div></div></div>' +
+    '<section class="card"><div class="who"><span class="av ' + ownerKey(c) + '">' + esc(initials(c.name)) + '</span><div><div class="n">' + esc(c.name) + '</div><div class="m">' + esc(c.subject || 'Nessun oggetto indicato') + '</div></div></div>' +
     '<div class="facts">' + f('Seguito da',c.owner) + f('Referente',c.ref) + f('Tel. referente',c.refPhone) + f('Email',c.email) + f('Telefono locale',c.phone) + f('Sito',c.site) + f('P. IVA / C.F.',c.vat) + f('Indirizzo',c.addr) + f('SDI',c.sdi) + f('PEC',c.pec) + f('Inizio',fmtDate(c.start)) + '</div>' + (qlink || link ? '<p class="doclinks">' + (qlink ? '<a href="' + esc(qlink) + '">Preventivo su Drive</a>' : '') + (link ? '<a href="' + esc(link) + '">Contratto su Drive</a>' : '') + '</p>' : '') + '</section>' +
     '<section class="card"><h2>Aggiornamenti</h2><div id="upd"></div><button class="add" id="addUpd">' + ICON.plus + 'Aggiungi aggiornamento</button></section>' +
     '<section class="card' + (L ? ' locked' : '') + '"><h2>Gestione annua e servizi</h2><div id="items"></div><label class="addsel"><span class="mini">Aggiungi voce</span><select class="in" id="addKind"><option value="">+ Aggiungi voce…</option>' + ADDABLE.map(k => '<option value="' + k + '">' + KINDS[k] + '</option>').join('') + '</select></label>' +
