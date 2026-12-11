@@ -272,6 +272,8 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
 .av.giacomo{background:var(--giacomo-soft);color:var(--giacomo)}.own.giacomo i,.legend .giacomo,.bstack .giacomo{background:var(--giacomo)}
 .bstack .giacomo.w{background:color-mix(in srgb,var(--giacomo) 40%,transparent)}.kpi.giacomo b{color:var(--giacomo)}
 .people{display:flex;flex-wrap:wrap;gap:8px}.people label{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--soft);font-weight:600;cursor:pointer}.people input{accent-color:var(--blue)}
+.card.sent{margin-bottom:14px}.srow{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.card.sent h2+.srow{border-top:none}
+.srow .sl{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.srow small{color:var(--muted);font-size:13px}.srow .who{display:flex;flex-wrap:wrap;gap:4px 12px}.srow .sv{white-space:nowrap;font-size:17px}.srow.tot{font-weight:800}
 </style>
 </head>
 <body>
@@ -932,26 +934,37 @@ function renderBalance(){
   $('top').innerHTML = '<h1>Bilancio ' + yearSel + '</h1><div class="yr"><button class="icon" id="yPrev" aria-label="Anno precedente"' + (yearSel <= FIRST_YEAR ? ' disabled' : '') + '>' + ICON.back + '</button><button class="icon" id="yNext" aria-label="Anno successivo">' + ICON.chev + '</button></div>';
   const Y = yearSel;
   const OWN = PEOPLE.map(pKey);
-  const rows = clients.filter(c => group(c) !== 'elab').map(c => ({c, o: ownerKey(c), team: teamOf(c).map(pKey), ok: group(c) === 'lav', m: monthsFor(c, Y)})).map(r => Object.assign(r, {t: r.m.reduce((a,b) => a+b, 0)})).filter(r => r.t > 0)
-    .sort((a,b) => (OWN.indexOf(a.o) - OWN.indexOf(b.o)) || (b.ok - a.ok) || (b.t - a.t));
-  const share = (r, o) => r.team.includes(o) ? 1 / r.team.length : 0; // parti uguali tra chi partecipa
-  const sum = f => rows.filter(f).reduce((a,r) => a + r.t, 0);
-  const ok = sum(r => r.ok), wait = sum(r => !r.ok), all = ok + wait;
+  const pName = o => PEOPLE[OWN.indexOf(o)];
+  /* nel bilancio entrano solo i contratti tornati firmati (clienti in lavorazione) */
+  const rows = clients.filter(c => group(c) === 'lav').map(c => ({c, team: teamOf(c).map(pKey), m: monthsFor(c, Y)})).map(r => Object.assign(r, {t: r.m.reduce((a,b) => a+b, 0)})).filter(r => r.t > 0);
+  const all = rows.reduce((a,r) => a + r.t, 0);
   const per = {};
-  OWN.forEach(o => { per[o] = {ok: rows.reduce((a,r) => a + (r.ok ? r.t * share(r,o) : 0), 0), wait: rows.reduce((a,r) => a + (r.ok ? 0 : r.t * share(r,o)), 0), m: {ok: Array(12).fill(0), w: Array(12).fill(0)}}; });
-  rows.forEach(r => r.team.forEach(o => { if (per[o]) r.m.forEach((v,i) => { per[o].m[r.ok ? 'ok' : 'w'][i] += v / r.team.length; }); }));
-  const mTot = MONTHS.map((x,i) => OWN.reduce((a,o) => a + per[o].m.ok[i] + per[o].m.w[i], 0));
+  OWN.forEach(o => { per[o] = {t: 0, m: Array(12).fill(0)}; });
+  rows.forEach(r => r.team.forEach(o => { if (per[o]) { per[o].t += r.t / r.team.length; r.m.forEach((v,i) => { per[o].m[i] += v / r.team.length; }); } }));
+  const mTot = MONTHS.map((x,i) => OWN.reduce((a,o) => a + per[o].m[i], 0));
   const peak = Math.max(1, ...mTot);
-  const nElab = clients.filter(c => group(c) === 'elab').length;
+  /* contratti e preventivi mandati, in attesa di firma: non entrano nel bilancio */
+  const sent = clients.filter(c => c.status === 'contratto' || c.status === 'preventivo').sort((a,b) => String(b.sentAt).localeCompare(String(a.sentAt)));
+  const sentTot = sent.reduce((a,c) => a + total(c), 0);
+  const sentRow = c => {
+    const tm = teamOf(c), each = total(c) / tm.length;
+    return '<a class="srow" href="#cliente-' + esc(c.id) + '"><span class="sl"><b>' + esc(c.name || 'Senza nome') + '</b><small>' + (c.status === 'contratto' ? 'Contratto' : 'Preventivo') + ' mandato' + (c.sentAt ? ' il ' + esc(fmtDate(c.sentAt)) : '') + '</small>' +
+      '<small class="who">' + tm.map(n => '<span class="own ' + pKey(n) + '"><i></i>' + esc(n) + (tm.length > 1 ? ' ' + eur0.format(each) : '') + '</span>').join('') + '</small></span>' +
+      '<b class="num sv">' + eur0.format(total(c)) + '</b></a>';
+  };
   $('view').innerHTML = navTabs('bilancio') +
+    '<section class="card sent"><h2>Contratti mandati</h2>' +
+      (sent.length ? sent.map(sentRow).join('') + '<div class="srow tot"><span class="sl"><b>Totale in attesa di firma</b></span><b class="num sv">' + eur0.format(sentTot) + '</b></div>'
+        : '<p class="hint" style="margin:0">Nessun contratto in attesa di firma.</p>') +
+      '<p class="hint" style="margin:10px 0 0">Entrano nel bilancio quando il contratto torna firmato.</p></section>' +
     '<section class="kpis">' +
-      '<div class="kpi all"><span>In prospettiva</span><b class="num">' + eur0.format(all) + '</b><small>' + (all ? 'Confermato ' + eur0.format(ok) + ' · in conferma ' + eur0.format(wait) + ' · ' + eur0.format(all/12) + ' al mese in media' : 'Nessun incasso previsto') + '</small></div>' +
-      OWN.map(o => '<div class="kpi ' + o + '"><span class="own ' + o + '"><i></i>' + esc(PEOPLE[OWN.indexOf(o)]) + '</span><b class="num">' + eur0.format(per[o].ok + per[o].wait) + '</b><small class="split"><span>Confermato ' + eur0.format(per[o].ok) + '</span><span>In conferma ' + eur0.format(per[o].wait) + '</span></small></div>').join('') +
+      '<div class="kpi all"><span>Contratti firmati</span><b class="num">' + eur0.format(all) + '</b><small>' + (all ? eur0.format(all/12) + ' al mese in media' : 'Nessun contratto firmato per il ' + Y) + '</small></div>' +
+      OWN.map(o => '<div class="kpi ' + o + '"><span class="own ' + o + '"><i></i>' + esc(pName(o)) + '</span><b class="num">' + eur0.format(per[o].t) + '</b></div>').join('') +
     '</section>' +
-    '<section class="card"><h2>Mese per mese</h2><div class="bars" role="img" aria-label="Incassi previsti per mese, divisi tra ' + PEOPLE.join(', ') + ', confermati e in conferma">' +
-      MONTHS.map((mn,i) => '<div class="bcol"><div class="bstack">' + OWN.slice().reverse().map(o => '<i class="' + o + ' w" style="height:' + (per[o].m.w[i]/peak*100).toFixed(2) + '%"></i><i class="' + o + '" style="height:' + (per[o].m.ok[i]/peak*100).toFixed(2) + '%"></i>').join('') + '</div><span class="bl">' + mn[0] + '</span><span class="bv num">' + (mTot[i] ? n0.format(mTot[i]) : '') + '</span></div>').join('') +
-    '</div><p class="legend">' + PEOPLE.map(n => '<span><i class="' + pKey(n) + '"></i>' + esc(n) + '</span>').join('') + '<span><i class="otone"></i>Pieno: confermato</span><span><i class="wtone"></i>Chiaro: in conferma</span></p>' +
-    '<p class="hint" style="margin:12px 0 0">Importi in euro senza IVA. Ogni incasso è diviso in parti uguali tra chi partecipa al progetto (in 2 il 50%, in 3 il 33%). Le rate partono dalla data di inizio del cliente, o da gennaio ' + FIRST_YEAR + ' se non è indicata.' + (nElab ? ' ' + nElab + (nElab === 1 ? ' cliente in elaborazione non è contato.' : ' clienti in elaborazione non sono contati.') : '') + '</p></section>' +
+    '<section class="card"><h2>Mese per mese</h2><div class="bars" role="img" aria-label="Incassi dei contratti firmati per mese, divisi tra ' + PEOPLE.join(', ') + '">' +
+      MONTHS.map((mn,i) => '<div class="bcol"><div class="bstack">' + OWN.slice().reverse().map(o => '<i class="' + o + '" style="height:' + (per[o].m[i]/peak*100).toFixed(2) + '%"></i>').join('') + '</div><span class="bl">' + mn[0] + '</span><span class="bv num">' + (mTot[i] ? n0.format(mTot[i]) : '') + '</span></div>').join('') +
+    '</div><p class="legend">' + PEOPLE.map(n => '<span><i class="' + pKey(n) + '"></i>' + esc(n) + '</span>').join('') + '</p>' +
+    '<p class="hint" style="margin:12px 0 0">Importi in euro senza IVA, solo dai contratti firmati. Ogni incasso è diviso in parti uguali tra chi partecipa al progetto (in 2 il 50%, in 3 il 33%). Le rate partono dalla data di inizio del cliente, o da gennaio ' + FIRST_YEAR + ' se non è indicata.</p></section>' +
     (mcp ? '<p class="note"><a href="' + G.sheetUrl + '" style="color:var(--blue);font-weight:600">Apri il foglio clienti</a></p>' : '');
   $('yPrev').addEventListener('click', () => { if (yearSel > FIRST_YEAR) { yearSel--; renderBalance(); } });
   $('yNext').addEventListener('click', () => { yearSel++; renderBalance(); });
