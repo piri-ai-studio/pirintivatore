@@ -3,25 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pirintivatore</title>
+<title>Pirintivatore · Piri Studio</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAABmJLR0QA/wD/AP+gvaeTAAAE9klEQVR4nO2bX2wURQDGf7O7cAWuViylrSUxolJjtNK7BopSYwkSEr22IBDEgMYXE8OTJCbGPhDkxUTiAw9GYtQgGlFLaA+IGC0B21qU/rGiiCmoCK1Ai7S90uvR2/GhLaG0dy3M3g7I/R5ndr98++3uzOzsjGB8RJrvaZ+URqmEIgTZwCxg2gTOdZNe4G8k/wg4JAwquxqCjeOdJOLVeX2BlUKIN5FyjrNeXeO4lLI81LSnApBjHTBmAGn+svtsO/opgnkJt+gO9cYAa7pagn9cWzEqgFR/YCGSCmCma/bcoVPCqlBjsPrqwhEBeP0lxULK/cAk1+25Q0RKloSaggeHC64EkJYXuNe2OAxkaLPnDp0CUdjdWNUKYAwVCtvks9vg4gHSJXL78M03ALy+Z1b9jxq8ibDAmx9YzlAAQghjk25HbiMEmwFEWn5JgS3kj7oN6SBqCJ8hDUp1G9GFZVNqSFsu1G1EFxJZZCHIcUJsmtfL7PvnMNnjcUIuJpH+fk62/k5vKOSEXI4FZKuqPJw3l8CKVXhSUpwwNS794TDBLz/naEuzqlSOAXhVFGZmZVG2eo1rFw/gSUmhbPUaMjIzVaW8xgQOiot//gIsy1KVuW4sy8I/b4GyjnIAU6cpPUBKeL2pyhrKAZxtP6Ns4kZpbzutrKEcwOGaGi50nFc2cr1c6DjPD3W1yjqmJzt3o4qAbUf5paWFO6bfSfqMmRhGvEkmdaLRKL/+/BNffPIx4b5Lynoi1RcYc6roRjCEweQpie0NIn1hbGk7pudo821Lm/Al9bviJsptwK3ObR+AY6/ArKwMljzuxzJNqg830/qXs93jA/fkUDx/LgPRKF/XHOH02Q5HdB0JYG3pYt5+7WWmpAx+CF0eiLL53R2881GFE/K8+uIKyl95Hss0AegL97PhrffYUfWNsrZyL5CXO5sD27cwyTJHlEspWbZ+I9X1TUoGFz/mY9fW0T315YEoxes20HL8pJK+chuwruypURfP4DwbLz27VFU+psYky2RtyWJlfeUAMtOnx6zLzrhLVT6ufpYD+soBCBF75Bev7mbRv+27wWQAug3oJhmAbgO6SQag24BukgHoNqCbZAC6DegmGYBuA7pJBqDbgG6SAeg2oBvlAKSMPacar+5m0VcOoP18Z8w6J+bu287F1j/jgL5yAB9UfEV/5PKoctuWbNu5R1WebTv3Ytuj73Q4EuHDXfuV9U1Pdu4G4IaXdnX8282JU20sKszHM3lwkXlff4TXt7zP7m/rlA2eaj/Hha4enpiXd+XHSFdPL+s3baWm4aiqfLdI9Zccd2JHyIzpaTw5/1FMw6Cm4agjj+fV5GTOoKjgEQaiUQ7UN9N5sdsJ2d9Eqi9QDRQ7oXYLUm0IyXe6XehCCg4awqBStxFdSFtWiqEfpMeAXN2GXOZYT2PwIWNwPCHLdbtxH/kGV+0ZEqm+QB1QqNeUS0hqe5qCRYAcHghJ0zafA9xf8Oc+nYZhvjC8kfLKSPBi8+4/pWQlENFqL7FEwF7W1bD7xHDBiKFwqCl4EEMsAs5psZdYOqUQS3sa947o9kd9C/Qcqao1BigEvnfVXiKR1Jq2WRBqqDpwbVX8zdP5geVDu6seTKzDhHFMIspDjVW7Yh0woSUWUwtK8i2bUoksAu4e2j6vb5382ISA00CbRB6Stl3Z27xv3C0l/wFmTIQgADQCfwAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAABmJLR0QA/wD/AP+gvaeTAAAIG0lEQVR4nO3cfVDT9wHH8d8vIQkKkfCDJAQVHbNAiwXEJ8RVEbnWbbqya6/Xrq7X597s9se2u251XW/t2ltvW6/9Y+f13Hbt6matdbd5PWxnVaDU+licPHShVLQgREEzEQiBJGR/2CuHxwfILw/f77nP69/ke/cxvCEJ/IxqLd2kEE3GIHoAyYtxEMQ4CGIcBDEOghgHQYyDIMZBEOMgiHEQxDgIYhwEMQ6CGAdBjIMgxkEQ4yCIcRDEOAhiHAQxDoIYB0GMgyDGQRDjIIhxEMQ4CGIcBDEOghgHQYyDIMZBEOMgiHEQlCR6wDS0THvuokXWNFtKSqqqil4TC+GwMjg4MHi1v+Pzz72X+kTPmYqkcaiqWlhUsqaqyuF0id4SRxcveBoOfNDafDocDoveMglVwg+MS0lNvWfzgwtyc0UPSZBzHWfe2fGXoaFB0UOuZ7S48kVvmMCmaY9u+ZEzO1v0kMSxpWuFRSXuT5v9w37RWyaQ6wWp2WK578FH0tI10UMSzaal3//Q4xZLsughE8gVR9WGbzmzbuQXGVOwO53rbt8gesUEEsVh07SlZeWiV4i0bFW5TUsXvWKcRHGULF1uNBpFrxApKSmpeMky0SvGSRRH/s23iJ4gXn7hYtETxkkUR6YzS/QE8exOp+gJ42SJI3nWLJPJJHqFeCaT2ZIsy3sWWeIIBUOiJ8hiLDQmesKXZIkjEBgd8cv1KyAh/D5fIDAqesWXZIlDUZTu852iJ4jX031e9IRxEsXhbm0VPUE8d2uL6AnjJIqjqfGkz+cTvUIkv8/XfKpR9IpxEsXhHx5uOHRA9AqR6g7uHx6W6NtDojgURTnaUN/2//rk4m5tOfZRg+gVE0j3J/vP3J/OzclJ1zJED0moM+3te/72ZigYFD1kAuniCIVCzacaTWZz9rwcg+GGuDBwSqHQ2JGGur273wpKVoakV4Jdk2F3fKOiMr9w8ezZs0VviQufz9fW2tJQe1DaK0nljeMag2pwzp07J21OaopVuVGuMB4cGrh6pf9iT89YWJZfhk5K9jhIILnerZBUGAdBjIMgxkEQ4yCIcRDEOAhiHAQxDoIYB0GMgyBJP7zlmpXFBd+pLF+zvMhl19LnWPu8Vzo9vR8c/uSfBw63f9Etel0E8hbOq65aXVVemuNy2DXbf68OePq89cdPv1t75Nhpt+h1kKR/eCvKz33xxw+vXV406a1jY+Fd+2qf+8Obnj5vwqdFJtuR8asfPnDPNyvQtSl1x08/8+rrTW0dCZ82Peku9lEU5e47btv1yi8X5cDPb1FV9da8r31vY+XJlrYuj6QXQyiKsqKo4N3XXigrvlnFFxssnJt1/6b1Pb2Xmz87m9h105Muju/fWbX9+Z+Ykqb/7/azky133bHm0NFTcv78WLY4r2b7izZr6rT3TDIaN1aUdXp6ZetDrhekyxbnvfL0lpnff5bFvPP3WzPT0+I5Sg+HZtv58i+SzeaZH3l165bSwpviOSpiEsWhqupLP33UbIrsNXK2I+Pnj90bt1E6Pf3EfVmZkX0Mi8VsevlnT0zxBJR4EsVRVV66oqhAx8GH7trgskv0MWLZjowHqm/XcXBpYd76VUvisEgnieL4btVqfQdNScZvr10Z6zn6bVxXNpPXTJOqXq/zQYgHieKoWFmi++y6Mv1nY65iRbHus5Uy/UNkiSPJaIzmqWGe0x7TOVGZ73LoPutyZBgNsnxRZNmhpVmjeVDsGbaYzolKhm2O7rNGgyGa47ElSxxGY1RL5Plui35MlA9FDMmygyTEOAhiHAQxDoIYB0GMgyDGQRDjIIhxEMQ4CGIcBDEOghgHQYyDIMZBEOMgiHEQxDgIYhwEMQ6CGAdBjIMgxkEQ4yCIcRDEOAhiHAQxDoIYB0GyxOHzj0RzfDi647EV5ZihYX/stkRFljj6B4Z8UTwoPb2XYzonKhcueXWfHfaPXB30xXSOfrLEoShK29nzus+6z3bFdEtU3B36x/znTGdMt0RFojj21R/TfbamTv/ZmNtXf1z32ZooHoSYkyiOt/bVjgaCOg5+0X2x4WRTHBbpVHf8312eXh0HR0YDb79XF4dFOkkUR2dP75/3vKfj4HPbduirKk5GA8EXXtup4+Afd9d09uipKk4kikNRlOe37WhpPxfRkb0HP/77vxritkinXTW1eyJc5e7o+s32XXFbpIfR4soXvWFcIBA8cKRx49qyNGvKTO5/uLF181MvBYIS/dj4yv7Dn6wuLZzvcszkzp09vXc++Wyf90r8d0VArjiuvafd/X79kltuWpDtnOJu4XD4jX/sf3jr70ZGAwlcF4FgMPTO+x86M9NLCr4+9T3rTzRVP/nshT79b4DjRLWWbhK9YRKqqlavL3/qsXsLFy247qaxsfCHJ5t+ve2vJ5rbBK2LzMrigmd+sPm2pbcaDOp1N7W0n/vtn97ee/DjcDgsaN1UJI3jK7nzXRUrirPsmpZmveTtP9t94dDRU33eftG7IubQbJWrlizMdmZqad7+AU/v5foTTR1dHtG7piJ7HCSQXO9WSCqMgyDGQRDjIIhxEMQ4CGIcBDEOghgHQYyDIMZBEOMgiHEQxDgIYhwEMQ6CGAdBjIMgxkEQ4yCIcRDEOAhiHAQxDoIYB0GMgyDGQRDjIIhxEMQ4CGIcBDEOghgHQYyDoP8BIvDn+/9A6t8AAAAASUVORK5CYII=">
+<meta name="apple-mobile-web-app-title" content="Piri Studio">
+<meta name="theme-color" content="#0D324D">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: app di lavoro, pulita e veloce, da usare col telefono in mano.
    IDEA: un'app clienti tipo rubrica: lista, scheda cliente, preventivo dentro la scheda.
    PICTURE: la scheda cliente con il totale grande in blu e la rata sotto.
-   COLOUR and TYPE: blu pieno come colore di azione, fondo grigio chiaro, Plus Jakarta Sans.
+   COLOUR and TYPE: nero #020202 e petrolio #0D324D (brand Piri Studio), Outfit per titoli e bottoni, Inter per i testi.
    LAYOUT: colonna unica da app (max 720px), barra in alto, azioni in basso, fogli che salgono dal basso. */
 :root{color-scheme:light dark;
   --bg:light-dark(#F2F4F8,#0D1017);--card:light-dark(#FFFFFF,#171B24);--ink:light-dark(#121620,#EEF1F7);
   --muted:light-dark(#646C7C,#9AA3B5);--line:light-dark(#E3E7EE,#262C38);--soft:light-dark(#EEF1F6,#1F2430);
-  --blue:light-dark(#2F4EA2,#7F9BF2);--blue-ink:light-dark(#FFFFFF,#0D1017);--blue-soft:light-dark(#E6ECFA,#1C2540);
-  --red:light-dark(#C0392B,#F08A7E);--shadow:light-dark(0 1px 2px rgba(18,22,32,.06),0 1px 2px rgba(0,0,0,.4))}
+  --blue:light-dark(#0D324D,#8DBCDB);--blue-ink:light-dark(#FFFFFF,#0D1017);--blue-soft:light-dark(#E2EEF6,#14293B);
+  --red:light-dark(#ED254E,#F27891);--shadow:light-dark(0 1px 2px rgba(18,22,32,.06),0 1px 2px rgba(0,0,0,.4))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
 button,input,textarea,select{font:inherit;color:inherit}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .app{max-width:720px;margin:0 auto;min-height:100vh;padding:0 16px 140px}
@@ -46,7 +50,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .cl .chev{width:20px;height:20px;color:var(--muted)}
 .empty{text-align:center;color:var(--muted);padding:48px 16px}
 .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
-.fab{position:fixed;z-index:6;right:max(16px,calc(50vw - 344px));bottom:24px;display:flex;align-items:center;gap:8px;height:56px;padding:0 22px;border:0;border-radius:18px;background:var(--blue);color:var(--blue-ink);font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(47,78,162,.35);cursor:pointer}
+.fab{position:fixed;z-index:6;right:max(16px,calc(50vw - 344px));bottom:24px;display:flex;align-items:center;gap:8px;height:56px;padding:0 22px;border:0;border-radius:18px;background:var(--blue);color:var(--blue-ink);font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(13,50,77,.35);cursor:pointer}
 .fab svg{width:20px;height:20px}
 .note{font-size:13px;color:var(--muted);text-align:center;margin:18px 0 0}
 /* scheda cliente */
@@ -144,21 +148,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .kpi.all span,.kpi.all small{color:inherit;opacity:.85}
 .kpi.all b{font-size:clamp(34px,9vw,46px)}
 .kpi.ok b{color:var(--blue)}.kpi.wait b{color:var(--amber)}
-:root{--amber:light-dark(#C27803,#F2B24C);--amber-soft:light-dark(#FDF0D5,#3A2C12);
-  --matteo:light-dark(#A8714B,#D6A07A);--matteo-soft:light-dark(#F1E6DD,#33281F);
-  --marco:light-dark(#4D6655,#9DB5A3);--marco-soft:light-dark(#E2E9E4,#1F2B24)}
-.av.matteo{background:var(--matteo-soft);color:var(--matteo)}.av.marco{background:var(--marco-soft);color:var(--marco)}
-.own{display:inline-flex;align-items:center;gap:6px}.own i{width:9px;height:9px;border-radius:50%;flex:none}
-.own.matteo i,.legend .matteo,.bstack .matteo{background:var(--matteo)}.own.marco i,.legend .marco,.bstack .marco{background:var(--marco)}
-.bstack .matteo.w{background:color-mix(in srgb,var(--matteo) 40%,transparent)}.bstack .marco.w{background:color-mix(in srgb,var(--marco) 40%,transparent)}
-.legend .wtone{background:color-mix(in srgb,var(--muted) 40%,transparent)}.legend .otone{background:var(--muted)}
-.owners{display:flex;gap:16px;margin:-4px 2px 12px;font-size:13px;color:var(--muted)}
-.kpi.matteo b{color:var(--matteo)}.kpi.marco b{color:var(--marco)}
-.kpi .split{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}
-.mgrid td.matteo{background:var(--matteo-soft);color:var(--matteo);font-weight:700}.mgrid td.marco{background:var(--marco-soft);color:var(--marco);font-weight:700}
-.mgrid td.w{background:transparent!important;box-shadow:inset 0 0 0 1.5px currentColor;font-weight:600}
-.mgrid tbody th .own{margin-right:6px}
-
+:root{--amber:light-dark(#C27803,#F2B24C);--amber-soft:light-dark(#FDF0D5,#3A2C12)}
 .bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:190px;align-items:end}
 .bcol{display:flex;flex-direction:column;align-items:center;height:100%;gap:4px}
 .bstack{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;border-radius:6px;overflow:hidden;background:var(--soft)}
@@ -181,8 +171,6 @@ button,input,textarea,select{font:inherit;color:inherit}
 .mgrid td.tot{background:transparent;font-weight:800}
 .mgrid tr.sum td,.mgrid tr.sum th{background:transparent;font-weight:800;border-top:1px solid var(--line)}
 @media(max-width:480px){.bv{display:none}}
-.legend{flex-wrap:wrap;gap:8px 16px}.legend span{white-space:nowrap}.legend i{flex:none}.kpi span.own{display:inline-flex}
-.mgrid td.matteo.w{color:var(--matteo)}.mgrid td.marco.w{color:var(--marco)}
 .evs{display:grid;gap:8px;margin-bottom:6px}
 .ev{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
 .evt{font-weight:800;color:var(--blue);font-size:14.5px}
@@ -225,9 +213,71 @@ textarea.in{min-height:96px;resize:vertical;line-height:1.45}
 @media(max-width:480px){.actions .btn svg{display:none}.item .row:not(.once){grid-template-columns:64px minmax(0,1fr) minmax(0,1fr)}.form .two,.facts{grid-template-columns:minmax(0,1fr)}.cl{grid-template-columns:44px minmax(0,1fr) auto;gap:12px}.av{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){.sheet{animation:none}.cl{transition:none}}
 </style>
+<style>
+/* BRAND PIRI STUDIO (dicembre 2026): logo «Legame», nero #020202 e petrolio #0D324D,
+   Outfit per titoli e logo, Inter per i testi. Solo aspetto: nessuna funzione cambiata. */
+:root{
+  --bg:light-dark(#F4F5F6,#020202);--card:light-dark(#FFFFFF,#0E1317);--ink:light-dark(#020202,#F2F3F5);
+  --muted:light-dark(#5C616A,#9DA2AB);--line:light-dark(#E1E3E6,#20262C);--soft:light-dark(#EEF0F2,#151B20);
+  --blue:light-dark(#0D324D,#8DBCDB);--blue-ink:light-dark(#FFFFFF,#020202);--blue-soft:light-dark(#E2ECF2,#0D324D);
+  --red:light-dark(#C81D41,#F5708A);--amber:light-dark(#8F6B00,#F9DC5C);--amber-soft:light-dark(#FCF2C4,#3A3214);
+  --shadow:light-dark(0 1px 2px rgba(2,2,2,.06),0 1px 2px rgba(0,0,0,.5))}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
+.top h1,.top.sub h1,.sh h2,.card h2,.who .n,.result .big,.result .rata b,.kpi b,.evt,.av{font-family:'Outfit',system-ui,sans-serif;letter-spacing:-.02em}
+.fab{box-shadow:0 8px 24px rgba(13,50,77,.35)}
+.btn,.fab,.add,.tabs a,.icon.txt,.badge,.sec,.kind,.kindsel,.amt,.kpi span,.lockbar b,.addsel select,.res button b,.evb b,.cl .n,.who .n,.chk{font-family:'Outfit',system-ui,sans-serif}
+.btn,.fab,.add,.tabs a{letter-spacing:-.005em}
+.add svg,.btn svg,.addsel svg{flex:none;width:20px;height:20px}
+.ov{background:rgba(2,2,2,.5)}
+.result,.kpi.all{background:light-dark(#0D324D,#0D324D);color:#FFFFFF}
+.ri{position:relative;display:inline-block}
+.ri::before{content:"";position:absolute;left:.075em;right:.075em;top:.06em;height:.105em;border-radius:1em;background:currentColor}
+.wm{font-family:'Outfit',system-ui,sans-serif;font-weight:600;letter-spacing:-.035em;line-height:1;white-space:nowrap}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 2px}
+.brandbar .wm{font-size:24px;color:var(--ink)}
+.brandbar .app-n{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#020202;color:#F4F5F6;cursor:pointer;animation:introBg .6s ease 1.35s forwards,introOut .5s ease 2.2s forwards}
+#intro .iw{display:flex;flex-direction:column;align-items:center;gap:18px}
+#intro .wm{font-size:clamp(48px,14vw,104px);animation:introUp .7s cubic-bezier(.2,.8,.2,1) both}
+#intro .ri::before{transform:scaleX(0);transform-origin:left center;animation:introBar .5s cubic-bezier(.6,0,.2,1) .7s forwards}
+#intro .isub{font:600 13px/1 'Inter',sans-serif;letter-spacing:.22em;text-transform:uppercase;opacity:0;animation:introFade .5s ease 1.05s forwards}
+@keyframes introUp{from{opacity:0;transform:translateY(24px)}}
+@keyframes introBar{to{transform:scaleX(1)}}
+@keyframes introFade{to{opacity:.75}}
+@keyframes introBg{to{background:#0D324D}}
+@keyframes introOut{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}}
+.icopts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.icopt{display:flex;flex-direction:column;align-items:center;gap:8px;border:2px solid transparent;background:var(--soft);border-radius:16px;padding:12px 6px;cursor:pointer;font-family:'Outfit',system-ui,sans-serif;font-weight:600;font-size:14px;min-height:44px}
+.icopt img{width:100%;max-width:64px;aspect-ratio:1;border-radius:22%;box-shadow:var(--shadow)}
+.icopt[aria-pressed="true"]{border-color:var(--blue);background:var(--card)}
+@media(max-width:400px){.icopts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* chi segue il cliente: Matteo arancione spento, Marco verde scuro tendente al grigio */
+:root{--matteo:light-dark(#A8714B,#D6A07A);--matteo-soft:light-dark(#F1E6DD,#33281F);--marco:light-dark(#4D6655,#9DB5A3);--marco-soft:light-dark(#E2E9E4,#1F2B24)}
+.av.matteo{background:var(--matteo-soft);color:var(--matteo)}.av.marco{background:var(--marco-soft);color:var(--marco)}
+.own{display:inline-flex;align-items:center;gap:6px}.own i{width:9px;height:9px;border-radius:50%;flex:none}
+.own.matteo i,.legend .matteo,.bstack .matteo{background:var(--matteo)}.own.marco i,.legend .marco,.bstack .marco{background:var(--marco)}
+.bstack .matteo.w{background:color-mix(in srgb,var(--matteo) 40%,transparent)}.bstack .marco.w{background:color-mix(in srgb,var(--marco) 40%,transparent)}
+.legend{flex-wrap:wrap;gap:8px 16px}.legend span{white-space:nowrap}.legend i{flex:none}
+.legend .wtone{background:color-mix(in srgb,var(--muted) 40%,transparent)}.legend .otone{background:var(--muted)}
+.owners{display:flex;gap:16px;margin:-4px 2px 12px;font-size:13px;color:var(--muted)}
+.kpi.matteo b{color:var(--matteo)}.kpi.marco b{color:var(--marco)}.kpi span.own{display:inline-flex}
+.kpi .split{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}
+.mgrid td.matteo{background:var(--matteo-soft);color:var(--matteo);font-weight:700}.mgrid td.marco{background:var(--marco-soft);color:var(--marco);font-weight:700}
+.mgrid td.w{background:transparent!important;box-shadow:inset 0 0 0 1.5px currentColor;font-weight:600}
+.mgrid td.matteo.w{color:var(--matteo)}.mgrid td.marco.w{color:var(--marco)}
+.mgrid tbody th .own{margin-right:6px}
+/* Giacomo: blu ardesia */
+:root{--giacomo:light-dark(#4F6386,#A3B4D4);--giacomo-soft:light-dark(#E2E7F0,#1F2532)}
+.av.giacomo{background:var(--giacomo-soft);color:var(--giacomo)}.own.giacomo i,.legend .giacomo,.bstack .giacomo{background:var(--giacomo)}
+.bstack .giacomo.w{background:color-mix(in srgb,var(--giacomo) 40%,transparent)}.kpi.giacomo b{color:var(--giacomo)}
+.people{display:flex;flex-wrap:wrap;gap:8px}.people label{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--soft);font-weight:600;cursor:pointer}.people input{accent-color:var(--blue)}
+</style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><div class="iw"><span class="wm">P<span class="ri">ırı</span> Studio</span><span class="isub">Pirintivatore</span></div></div>
 <div class="app">
+  <div class="brandbar"><span class="wm" role="img" aria-label="Piri Studio">P<span class="ri">ırı</span> Studio</span><span class="app-n">Pirintivatore</span></div>
   <header class="top" id="top"></header>
   <main id="view"></main>
 </div>
@@ -252,8 +302,15 @@ const G = {
   folder: '1uw7GG4KODTTFAv8DRPUrdvN90UEtzPVV',
   quotes: '17-dloLqKJVL7dtlTT0FR3BycTCqGjljA'
 };
-const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','extras','quoteUrl','savedAt','quoteHash','updates'];
+const COLS = ['id','name','ref','email','phone','vat','addr','subject','start','notes','items','n','total','rata','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','extras','quoteUrl','savedAt','quoteHash','updates','alt','team'];
 const TEAM = ['Matteo', 'Marco']; // chi segue i clienti: aggiungi qui altri nomi
+/* chi può partecipare a un progetto: nel bilancio ogni incasso si divide in parti uguali tra i partecipanti */
+const PEOPLE = ['Matteo', 'Marco', 'Giacomo'];
+const pKey = n => String(n).toLowerCase();
+function teamOf(c){
+  const t = String((c && c.team) || '').split(/[,;]+/).map(x => x.trim()).filter(n => PEOPLE.includes(n));
+  return t.length ? PEOPLE.filter(n => t.includes(n)) : [(c && c.owner) || TEAM[0]];
+}
 const ownerKey = c => (c && c.owner === 'Marco') ? 'marco' : 'matteo';
 const ownerName = k => k === 'marco' ? 'Marco' : 'Matteo';
 
@@ -267,12 +324,14 @@ const ICON = {
 };
 const FIELDS = [
   ['owner','Seguito da','select'],
+  ['team','Chi partecipa al progetto','people'],
   ['name','Nome o ragione sociale','text'],['ref','Referente','text'],
   ['refPhone','Telefono del referente','tel'],
   ['email','Email','email'],['phone','Telefono del locale','tel'],
   ['vat','P. IVA o codice fiscale','text'],['addr','Indirizzo o sede','text'],['site','Sito web','url'],
   ['sdi','Codice SDI','text'],['pec','PEC','email'],
   ['subject','Oggetto del lavoro','text'],['start','Data di inizio','date'],
+  ['alt','Prezzo in un\'unica soluzione (alternativa, €)','number'],
   ['notes','Note per il contratto','area']
 ];
 
@@ -293,13 +352,9 @@ const KINDS = {gestione:'Gestione mensile', funzione:'Funzione aggiuntiva', assi
 const ADDABLE = ['assistenza','gestione','funzione','sito'];
 const DEFAULT_GESTIONE = {kind:'assistenza', qty:12, price:350};
 const DEFAULT_EXTRAS = [{id:1, desc:'Dominio', price:0}, {id:2, desc:'Email', price:0}];
-/* Regole dei preventivi: si parte dal 1° gennaio dell'anno dopo; IVA non dovuta (regime forfettario) */
-const nextJan1 = () => (new Date().getFullYear() + 1) + '-01-01';
-const IVA_NOTE = 'Operazione senza applicazione dell’IVA ai sensi dell’art. 1, commi 54-89, Legge 190/2014 (regime forfettario): IVA non dovuta.';
-const startTxt = c => /^\d{4}-\d{2}-\d{2}$/.test(c.start) ? 'dal ' + fmtDate(c.start).replace(/^1 /, '1° ') : '';
 const itemName = it => it.kind === 'funzione' ? 'Funzione aggiuntiva' + (it.desc ? ': ' + it.desc : '') : it.kind === 'altro' ? (it.desc || 'Voce') : KINDS[it.kind];
 function norm(c){
-  c.items = Array.isArray(c.items) ? c.items.map((it,i) => ({id: +it.id || i+1, kind: KINDS[it.kind] ? it.kind : (/^gestione mensile$/i.test(it.desc||'') ? 'gestione' : 'altro'), desc: String(it.desc||''), qty: num(it.qty), price: num(it.price), once: !!it.once})) : [];
+  c.items = Array.isArray(c.items) ? c.items.map((it,i) => ({id: +it.id || i+1, kind: KINDS[it.kind] ? it.kind : (/^gestione mensile$/i.test(it.desc||'') ? 'gestione' : 'altro'), desc: String(it.desc||''), qty: num(it.qty), price: num(it.price), once: !!it.once, det: String(it.det||'')})) : [];
   if (!c.items.length && !c.status) c.items = [Object.assign({id:1}, DEFAULT_GESTIONE)];
   if (typeof c.extras === 'string') { try { c.extras = JSON.parse(c.extras || '[]'); } catch(e) { c.extras = []; } }
   c.extras = Array.isArray(c.extras) && c.extras.length ? c.extras.map((x,i) => ({id: +x.id || i+1, desc: String(x.desc||''), price: num(x.price)})) : DEFAULT_EXTRAS.map(x => Object.assign({}, x));
@@ -307,7 +362,7 @@ function norm(c){
   c.updates = Array.isArray(c.updates) ? c.updates.map((u,i) => ({id: String(u.id || 'u' + i), date: String(u.date || ''), text: String(u.text || '')})).filter(u => u.text) : [];
   c.n = Math.min(120, Math.max(1, Math.round(num(c.n)) || 1));
   c.nextItem = Math.max(c.items.reduce((m,it) => Math.max(m,it.id), 0) + 1, +c.nextItem || 1);
-  ['name','ref','email','phone','vat','addr','subject','start','notes','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','quoteUrl','savedAt','quoteHash'].forEach(k => { c[k] = String(c[k] ?? ''); });
+  ['name','ref','email','phone','vat','addr','subject','start','notes','status','sentAt','contractUrl','owner','site','refPhone','sdi','pec','confirmedAt','end','quoteUrl','savedAt','quoteHash','alt','team'].forEach(k => { c[k] = String(c[k] ?? ''); });
   if (!c.owner) c.owner = TEAM[0];
   return c;
 }
@@ -324,7 +379,7 @@ const rata = c => c.n > 0 ? recurTot(c)/c.n : 0;
 const itemLine = it => it.once ? 'una tantum ' + euro(num(it.price)) : numF.format(num(it.qty)) + ' × ' + euro(num(it.price)) + ' = ' + euro(amount(it));
 const locked = c => c.status === 'contratto' || c.status === 'confermato';
 const group = c => c.status === 'confermato' ? 'lav' : (c.status === 'preventivo' || c.status === 'contratto') ? 'conf' : c.status === 'pronto' ? 'ready' : 'elab';
-const qHash = c => JSON.stringify([c.items, c.n, c.extras]);
+const qHash = c => JSON.stringify([c.items, c.n, c.extras, c.alt, c.start]);
 const docIdOf = u => (String(u || '').match(/\/d\/([^/?#]+)/) || [])[1] || '';
 const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 function addMonths(isoDate, n){ const d = new Date(isoDate + 'T00:00'); const day = d.getDate(); d.setMonth(d.getMonth() + n); if (d.getDate() < day) d.setDate(0); return iso(d); }
@@ -359,24 +414,118 @@ const inWords = x => { const c = Math.round(x*100); return words(Math.floor(c/10
 function quoteText(c){
   const lines = c.items.map(it => '• ' + itemName(it) + ' — ' + itemLine(it)).join('\n');
   return 'PREVENTIVO\n' + today() + '\n\nPer: ' + c.name + (c.ref ? ' (alla c.a. di ' + c.ref + ')' : '') + (c.subject ? '\nOggetto: ' + c.subject : '') +
-    '\n\n' + (lines || 'Nessuna voce') + '\n\nTotale: ' + euro(total(c)) + '\nPagamento: ' + rateTxt(c) + (startTxt(c) ? '\nInizio: ' + startTxt(c) : '') + (c.notes ? '\n' + c.notes : '') + '\n\n' + IVA_NOTE + (extrasTxt(c) ? '\n\n' + extrasTxt(c) : '');
+    '\n\n' + (lines || 'Nessuna voce') + '\n\nTotale: ' + euro(total(c)) + '\nPagamento: ' + rateTxt(c) + '\n\nImporti senza IVA.' + (extrasTxt(c) ? '\n\n' + extrasTxt(c) : '');
 }
 function extrasTxt(c){
   const xs = c.extras.filter(x => x.desc);
   if (!xs.length) return '';
   return 'Costi a carico del cliente, non inclusi nel totale: ' + xs.map(x => x.desc.toLowerCase() + (x.price > 0 ? ' (' + euro(x.price) + ')' : '')).join(', ') + '.';
 }
+/* ---------- modelli fissi: preventivo e contratto (grafica nero/ambra, dicembre 2026) ---------- */
+const ME = {name:'Catalano Matteo', vat:'01766080053', addr:'Via Cesare Balbo 2, 14100 Asti (AT)', mail:'matteocatalano@protonmail.com'};
+const TPL = {ink:'#1d1a17', amb:'#b8742a', mute:'#6e625a', line:'#e6ddd1', box:'#f7f2ea', font:'Georgia'};
+const dLong = d => { if (!/^\d{4}-\d{2}-\d{2}/.test(d || '')) return ''; const t = new Date(d.slice(0,10) + 'T00:00'); return (t.getDate() === 1 ? '1°' : t.getDate()) + ' ' + t.toLocaleDateString('it-IT',{month:'long',year:'numeric'}); };
+const altPrice = c => num(c.alt);
+function endOf(c){
+  if (/^\d{4}-\d{2}-\d{2}/.test(c.end || '')) return c.end.slice(0,10);
+  if (!/^\d{4}-\d{2}-\d{2}/.test(c.start || '')) return '';
+  const e = new Date(addMonths(c.start.slice(0,10), recurTot(c) > 0 ? c.n : 12) + 'T00:00'); e.setDate(e.getDate() - 1); return iso(e);
+}
+const detOf = it => String(it.det || '').split('\n').map(s => s.replace(/^[-•·\s]+/, '').trim()).filter(Boolean);
+const priceCell = it => amount(it) > 0 ? (it.once ? 'Una tantum' : numF.format(num(it.qty)) + ' × ' + euro(num(it.price))) : '';
+const amountCell = it => amount(it) > 0 ? euro(amount(it)) : 'Incluso';
+function payTxt(c){
+  const s = c.start ? dLong(c.start) : '';
+  let t = rateTxt(c);
+  if (recurTot(c) > 0 && c.n > 1) t = c.n + ' rate mensili da ' + euro(rata(c)) + (s ? ' a partire da ' + new Date(c.start.slice(0,10) + 'T00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'}) : '') + (onceTot(c) > 0 ? ', più ' + euro(onceTot(c)) + ' una tantum' : '');
+  return t;
+}
+function altTxt(c){
+  const a = altPrice(c); if (!(a > 0)) return '';
+  return "oppure in un'unica soluzione anticipata di " + euro(a) + (c.start ? ' entro il ' + dLong(c.start) : ' alla firma');
+}
+function tplWrap(title, inner){
+  const f = 'font-family:' + TPL.font + ';';
+  inner = inner.replace(/<td style="width:(\d+)%;/g, (m, w) => '<td width="' + Math.round(624 * w / 100) + '" style="width:' + Math.round(468 * w / 100) + 'pt;').replace(/<td( width="\d+")? style="/g, (m, w) => '<td' + (w || '') + ' style="border:1pt solid #ffffff;' + f)
+    .replace(/<(p|span|li|ul|b) style="/g, (m, t) => '<' + t + ' style="' + f)
+    .replace(/<(p|li|b)>/g, (m, t) => '<' + t + ' style="' + f + '">')
+    .replace(/<table style="/g, '<table border="0" cellspacing="0" cellpadding="0" style="border:none;');
+  return '<html><head><meta charset="utf-8"><title>' + esc(title) + '</title></head><body style="' + f + 'color:' + TPL.ink + ';font-size:10.5pt;line-height:1.45">' + inner + '</body></html>';
+}
+function tplHead(title, sub, metaHtml){
+  return '<table style="width:100%;border-collapse:collapse"><tr>' +
+    '<td style="width:64%;vertical-align:bottom;padding:0 0 6pt 0;border-bottom:2pt solid ' + TPL.ink + '"><p style="margin:0;font-family:' + TPL.font + ';font-size:26pt;font-weight:bold;font-variant:small-caps;color:' + TPL.ink + '">' + esc(title) + '</p>' +
+    (sub ? '<p style="margin:2pt 0 0 0;font-size:10.5pt;color:' + TPL.mute + '">' + sub + '</p>' : '') + '</td>' +
+    '<td style="width:36%;vertical-align:bottom;text-align:right;padding:0 0 6pt 0;border-bottom:2pt solid ' + TPL.ink + ';font-size:10pt;color:' + TPL.mute + '">' + metaHtml + '</td></tr></table>';
+}
+const tplLab = t => '<span style="font-size:8pt;letter-spacing:2pt;color:' + TPL.amb + ';font-weight:bold">' + esc(t.toUpperCase()) + '</span>';
+function tplItems(c, withDetail){
+  const th = s => 'font-size:8pt;letter-spacing:1.5pt;color:' + TPL.mute + ';font-weight:bold;padding:5pt 4pt;border-bottom:1pt solid ' + TPL.line + ';' + s;
+  const rows = c.items.map((it,i) => {
+    const det = detOf(it);
+    return '<tr><td style="width:75%;padding:5pt 4pt;border-bottom:1pt solid ' + TPL.line + ';vertical-align:top">' +
+      '<span style="color:#ffffff;background-color:' + TPL.ink + ';font-weight:bold">&nbsp;' + (i+1) + '&nbsp;</span>&nbsp; <b>' + esc(it.kind === 'funzione' && it.desc ? it.desc : itemName(it)) + '</b>' +
+      (withDetail && priceCell(it) ? '<span style="color:' + TPL.mute + ';font-size:9.5pt"> &nbsp;·&nbsp; ' + esc(priceCell(it)) + '</span>' : '') +
+      (det.length ? '<ul style="margin:3pt 0 0 0;color:#5e534c;font-size:9.5pt">' + det.map(d => '<li>' + esc(d) + '</li>').join('') + '</ul>' : '') + '</td>' +
+      '<td style="width:25%;padding:5pt 4pt;border-bottom:1pt solid ' + TPL.line + ';vertical-align:top;text-align:right;white-space:nowrap;' + (amount(it) > 0 ? '' : 'color:' + TPL.amb + ';font-style:italic') + '">' +
+        esc(withDetail ? amountCell(it) : (amount(it) > 0 ? (it.once ? euro(amount(it)) : priceCell(it)) : 'Incluso')) + '</td></tr>';
+  }).join('');
+  const alt = altTxt(c);
+  return '<table style="width:100%;border-collapse:collapse;margin-top:8pt">' + '<colgroup><col width="468"><col width="156"></colgroup>' +
+    '<tr><td style="' + th('text-align:left') + '">' + (withDetail ? 'VOCE' : 'ATTIVITÀ') + '</td>' + '<td style="' + th('text-align:right') + '">' + (withDetail ? 'IMPORTO' : 'COSTO') + '</td></tr>' +
+    (rows || '<tr><td colspan="2">Nessuna voce</td></tr>') +
+    '<tr><td style="padding:8pt 4pt 0 4pt;border-top:2pt solid ' + TPL.ink + ';font-size:14pt;font-weight:bold">Totale' +
+      (alt ? '<br><span style="font-size:9pt;font-weight:normal;color:' + TPL.mute + '">' + esc(alt.charAt(0).toUpperCase() + alt.slice(1)) + '</span>' : '') + '</td>' +
+    '<td style="padding:8pt 4pt 0 4pt;border-top:2pt solid ' + TPL.ink + ';font-size:14pt;font-weight:bold;text-align:right;white-space:nowrap;vertical-align:top">' + esc(euro(total(c))) + '</td></tr></table>';
+}
+const tplBox = ps => '<table style="width:100%;border-collapse:collapse;margin-top:12pt"><tr><td style="background-color:' + TPL.box + ';border-color:' + TPL.box + ';border-left:3pt solid ' + TPL.amb + ';padding:8pt 10pt;font-size:9.8pt">' + ps.filter(Boolean).map(p => '<p style="margin:0 0 4pt 0">' + p + '</p>').join('') + '</td></tr></table>';
+const tplFoot = right => '<p style="margin-top:18pt;border-top:1pt solid ' + TPL.line + ';padding-top:5pt;font-size:9pt;color:' + TPL.mute + '">' + esc(ME.name) + ' · P.IVA ' + ME.vat + ' &nbsp;·&nbsp; ' + esc(right) + '</p>';
+const fromTxt = c => c.start ? 'Dal ' + dLong(c.start) : '';
 function quoteHtml(c){
-  const e = esc;
-  const rows = c.items.map(it => '<tr><td>' + e(itemName(it)) + '</td><td>' + e(it.once ? 'Una tantum' : numF.format(num(it.qty)) + ' × ' + euro(num(it.price))) + '</td><td style="text-align:right">' + e(euro(amount(it))) + '</td></tr>').join('');
-  return '<html><body style="font-family:Arial">' +
-    '<h1>Preventivo</h1><p>' + e(today()) + '</p>' +
-    '<p><b>Per:</b> ' + e(committente(c)) + (c.subject ? '<br><b>Oggetto:</b> ' + e(c.subject) : '') + '</p>' +
-    '<table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr><th align="left">Voce</th><th align="left">Dettaglio</th><th align="right">Importo</th></tr>' + rows +
-    '<tr><td colspan="2"><b>Totale</b></td><td style="text-align:right"><b>' + e(euro(total(c))) + '</b></td></tr></table>' +
-    '<p><b>Pagamento:</b> ' + e(rateTxt(c)) + '</p>' + (startTxt(c) ? '<p><b>Inizio:</b> ' + e(startTxt(c)) + '</p>' : '') + (c.notes ? '<p>' + e(c.notes) + '</p>' : '') + '<p>' + e(IVA_NOTE) + '</p>' +
-    (extrasTxt(c) ? '<p>' + e(extrasTxt(c)) + '</p>' : '') +
-    '<p>Catalano Matteo, P.IVA 01766080053<br>matteocatalano@protonmail.com</p></body></html>';
+  const e = esc, end = endOf(c), alt = altTxt(c);
+  const per = '<p style="margin:12pt 0 8pt 0;font-size:10.5pt">' + tplLab('Per') + '<br><b style="font-size:11.5pt">' + e(c.name) + '</b>' +
+    (c.ref ? '<br>Alla c.a. di ' + e(c.ref) : '') + (c.addr ? '<br>' + e(c.addr) : '') + (c.vat ? '<br>P.IVA / C.F. ' + e(c.vat) : '') + (c.email ? ' · ' + e(c.email) : '') + '</p>';
+  const box = tplBox([
+    c.start ? '<b>Durata:</b> dal ' + e(dLong(c.start)) + (end ? ' al ' + e(dLong(end)) : '') + '.' : '',
+    '<b>Pagamento:</b> ' + e(payTxt(c)) + (alt ? ', <b>' + e(alt) + '</b>' : '') + '.',
+    'Importi senza IVA (regime forfettario). In fattura si aggiungono la rivalsa INPS del 4% e il bollo da € 2,00.',
+    extrasTxt(c) ? e(extrasTxt(c)) : '',
+    c.notes ? '<b>Note:</b> ' + e(c.notes) : ''
+  ]);
+  return tplWrap('Preventivo – ' + c.name,
+    tplHead('Preventivo', e(c.subject || 'Proposta') + (c.name ? ' · ' + e(c.name) : ''), e(today()) + ' · valido 30 giorni' + (fromTxt(c) ? '<br><b style="color:' + TPL.amb + '">' + e(fromTxt(c)) + '</b>' : '')) +
+    per + tplItems(c, true) + box + tplFoot(ME.mail));
+}
+function contractHtml(c){
+  const e = esc, end = endOf(c), alt = altPrice(c) > 0;
+  const art = (n, t, body) => '<p style="margin:12pt 0 3pt 0;font-size:11.5pt;font-weight:bold"><span style="color:' + TPL.amb + '">' + n + '</span>&nbsp;&nbsp;' + e(t) + '</p>' + body.map(p => '<p style="margin:0 0 4pt 0">' + p + '</p>').join('');
+  let a = 0; const N = () => 'Art. ' + (++a);
+  const parti = '<table style="width:100%;border-collapse:collapse;margin:12pt 0 6pt 0"><tr>' +
+    '<td style="width:50%;vertical-align:top;padding:0 8pt 0 0">' + tplLab('Committente') + '<br><b style="font-size:11.5pt">' + e(c.name) + '</b>' + (c.addr ? '<br>' + e(c.addr) : '') + (c.vat ? '<br>P.IVA / C.F. ' + e(c.vat) : '') + (c.ref ? '<br>nella persona di ' + e(c.ref) : '') + '</td>' +
+    '<td style="width:50%;vertical-align:top">' + tplLab('Collaboratore') + '<br><b style="font-size:11.5pt">' + e(ME.name) + '</b><br>' + e(ME.addr) + '<br>P.IVA ' + ME.vat + '</td></tr></table>';
+  const comp = '<b>' + e(euro(total(c))) + '</b> (' + e(inWords(total(c))) + ' euro), da corrispondere in ' + e(payTxt(c)) + '.' +
+    (alt ? ' In alternativa, se il Committente sceglie il pagamento anticipato in un\'unica soluzione' + (c.start ? ' entro il ' + e(dLong(c.start)) : ' alla firma') + ', il compenso è di <b>' + e(euro(altPrice(c))) + '</b> (' + e(inWords(altPrice(c))) + ' euro).' : '');
+  return tplWrap('Contratto – ' + c.name,
+    tplHead('Contratto', 'di collaborazione professionale' + (fromTxt(c) ? ' · <b style="color:' + TPL.amb + '">' + e(fromTxt(c).toLowerCase()) + '</b>' : ''), e(today())) +
+    parti +
+    '<p style="margin:10pt 0 2pt 0;font-weight:bold;color:' + TPL.amb + '">Oggetto</p><p style="margin:0">' + e(c.subject || c.name) + '.</p>' +
+    (c.start ? '<p style="margin:3pt 0 0 0"><b>Validità:</b> dal ' + e(dLong(c.start)) + (end ? ' al ' + e(dLong(end)) : '') + '.</p>' : '') +
+    art(N(), 'Attività', ['Il Collaboratore si impegna a svolgere, da remoto e con orari flessibili, nel rispetto delle scadenze concordate, le seguenti attività:']) +
+    tplItems(c, false) +
+    art(N(), 'Compenso e modalità di pagamento', ['Il compenso complessivo è pari a ' + comp,
+      'Ogni pagamento avverrà previa emissione di regolare fattura da parte del Collaboratore. Importi senza IVA (regime forfettario): in fattura si aggiungono la rivalsa INPS del 4% e il bollo da € 2,00.',
+      extrasTxt(c) ? e(extrasTxt(c).replace('del cliente', 'del Committente')) : ''].filter(Boolean)) +
+    (c.start ? art(N(), 'Durata', ['Il presente contratto è valido dal ' + e(dLong(c.start)) + (end ? ' al ' + e(dLong(end)) : '') + '. Alla scadenza le parti potranno rinnovarlo per iscritto alle condizioni che concorderanno.']) : '') +
+    art(N(), 'Attività extra', ['Le attività non previste dal presente contratto e richieste successivamente saranno oggetto di accordo e compenso separato, da definirsi per iscritto prima dell’esecuzione.']) +
+    art(N(), 'Autonomia e responsabilità', ['Il Collaboratore opera in autonomia, senza vincolo di subordinazione, con mezzi propri e sotto la propria responsabilità.', 'Il presente contratto non costituisce rapporto di lavoro subordinato né collaborazione coordinata e continuativa.']) +
+    (c.notes ? art(N(), 'Condizioni particolari', [e(c.notes)]) : '') +
+    tplBox(['<b>Per accettazione</b> firmare e inviare a ' + e(ME.mail)]) +
+    '<table style="width:100%;border-collapse:collapse;margin-top:26pt;font-size:10pt;color:' + TPL.mute + '"><tr>' +
+    '<td style="width:46%;border-top:1pt solid ' + TPL.ink + ';padding-top:3pt;vertical-align:top">Data<br><br>' + e(today()) + '</td><td style="width:8%"></td>' +
+    '<td style="width:46%;border-top:1pt solid ' + TPL.ink + ';padding-top:3pt;vertical-align:top">Il Committente<br><br>&nbsp;</td></tr>' +
+    '<tr><td style="padding-top:26pt"></td><td></td><td></td></tr>' +
+    '<tr><td style="border-top:1pt solid ' + TPL.ink + ';padding-top:3pt">Il Collaboratore<br>' + e(ME.name) + '</td><td></td><td></td></tr></table>' +
+    tplFoot(ME.mail));
 }
 function committente(c){
   return c.name + (c.vat ? ', P.IVA/C.F. ' + c.vat : '') + (c.addr ? ', con sede in ' + c.addr : '') + (c.ref ? ', nella persona di ' + c.ref : '');
@@ -389,7 +538,7 @@ function fills(c){
     DESCRIZIONE: its.map(it => it.once ? 'Una tantum' : numF.format(num(it.qty)) + ' × ' + euro(num(it.price))).join('\n'),
     COSTO: its.map(it => euro(amount(it))).join('\n'),
     TOTALE: euro(total(c)), TOTALE_LETTERE: inWords(total(c)), PAGAMENTO: rateTxt(c),
-    NOTE: (startTxt(c) ? '\n\nDecorrenza: il presente contratto decorre ' + startTxt(c) + '.' : '') + (extrasTxt(c) ? '\n\n' + extrasTxt(c).replace('del cliente', 'del Committente') : '') + (c.notes ? '\n\nCondizioni particolari: ' + c.notes : '') + '\n\n' + IVA_NOTE
+    NOTE: (extrasTxt(c) ? '\n\n' + extrasTxt(c).replace('del cliente', 'del Committente') : '') + (c.notes ? '\n\nCondizioni particolari: ' + c.notes : '')
   };
 }
 function contractText(c){
@@ -440,7 +589,7 @@ function toRow(c){
 function toRowRaw(c){
   return [c.id, c.name, c.ref, c.email, c.phone, c.vat, c.addr, c.subject, c.start, c.notes,
     JSON.stringify(c.items), c.n, Math.round(total(c)*100)/100, Math.round(rata(c)*100)/100,
-    c.status === 'confermato' ? 'In lavorazione' : c.status === 'contratto' ? 'In attesa di risposta (contratto)' : c.status === 'preventivo' ? 'In attesa di risposta (preventivo)' : c.status === 'pronto' ? 'Da mandare' : 'In elaborazione', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone, c.sdi, c.pec, c.confirmedAt, c.end, JSON.stringify(c.extras), c.quoteUrl, c.savedAt, c.quoteHash, JSON.stringify(c.updates)];
+    c.status === 'confermato' ? 'In lavorazione' : c.status === 'contratto' ? 'In attesa di risposta (contratto)' : c.status === 'preventivo' ? 'In attesa di risposta (preventivo)' : c.status === 'pronto' ? 'Da mandare' : 'In elaborazione', c.sentAt, c.contractUrl, c.owner, c.site, c.refPhone, c.sdi, c.pec, c.confirmedAt, c.end, JSON.stringify(c.extras), c.quoteUrl, c.savedAt, c.quoteHash, JSON.stringify(c.updates), c.alt, c.team];
 }
 function fromRow(r){
   const o = {}; COLS.forEach((k,i) => { o[k] = r[i] ?? ''; });
@@ -460,14 +609,14 @@ async function push(c){
   if (!rowOf[c.id]) rowOf[c.id] = nextRow++;
   const r = rowOf[c.id];
   try {
-    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':AC' + r, values: [toRow(c)]});
+    await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':AE' + r, values: [toRow(c)]});
     setSync('on', 'Salvato su Google Sheets');
   } catch(e) { setSync('err', errText(e)); }
 }
 async function clearRow(id){
   if (!mcp || !rowOf[id]) return;
   const r = rowOf[id]; delete rowOf[id];
-  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':AC' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
+  try { await call('Google Sheets', 'update_values', {spreadsheetId: G.sheet, range: G.tab + '!A' + r + ':AE' + r, values: [COLS.map(() => '')]}); } catch(e) { setSync('err', errText(e)); }
 }
 function setSync(state, msg){
   syncState = state; syncMsg = msg;
@@ -483,7 +632,7 @@ async function connect(){
   if (!mcp) { setSync('local', 'Clienti salvati in questo browser'); return; }
   setSync('local', 'Collegamento a Google Sheets…');
   try {
-    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:AC'});
+    const p = await call('Google Sheets', 'get_values', {spreadsheetId: G.sheet, range: G.tab + '!A2:AE'});
     const vals = deep(p, 'values') || [];
     const fromSheet = [];
     vals.forEach((r,i) => { if (r && r[0]) { const c = fromRow(r); rowOf[c.id] = i + 2; fromSheet.push(c); } });
@@ -502,7 +651,7 @@ function route(){
   const h = location.hash.slice(1);
   const c = h.startsWith('cliente-') ? find(h.slice(8)) : null;
   closeSheet();
-  if (c) renderClient(c); else if (h === 'bilancio') renderBalance(); else if (h === 'calendario') renderCalendar(); else renderHome();
+  if (c) renderClient(c); else if (h === 'bilancio') renderBalance(); else if (h === 'calendario') renderCalendar(); else if (h === 'impostazioni') renderSettings(); else renderHome();
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0,0); });
 
@@ -515,6 +664,7 @@ function renderHome(){
     '<p class="owners">' + TEAM.map(n => '<span class="own ' + (n === 'Marco' ? 'marco' : 'matteo') + '"><i></i>' + esc(n) + '</span>').join('') + '</p>' +
     '<div class="list" id="list"></div>' +
     (mcp ? '<p class="note"><a href="' + G.sheetUrl + '" style="color:var(--blue);font-weight:600">Apri il foglio clienti</a></p>' : '') +
+    '<p class="note"><a href="#impostazioni" style="color:var(--blue);font-weight:600">Impostazioni</a></p>' +
     '<button class="fab" id="newBtn">' + ICON.plus + 'Nuovo cliente</button>';
   paintSync($('sync'));
   $('q').value = query;
@@ -526,8 +676,52 @@ function renderHome(){
 function navTabs(cur){
   return '<nav class="tabs" aria-label="Sezioni">' + [['clienti','Clienti'],['calendario','Calendario'],['bilancio','Bilancio']].map(([k,l]) => '<a href="#' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + l + '</a>').join('') + '</nav>';
 }
+/* ---------- impostazioni: colore dell'icona ---------- */
+const ICON_KEY = 'pirintivatore-icona';
+const ICON_THEMES = [
+  {id:'petrolio', name:'Petrolio', bg:'#0D324D', bar:'#8DBCDB', stem:'#FFFFFF'},
+  {id:'nero', name:'Nero', bg:'#020202', bar:'#8DBCDB', stem:'#FFFFFF'},
+  {id:'bianco', name:'Bianco', bg:'#FFFFFF', bar:'#8DBCDB', stem:'#0D324D'},
+  {id:'azzurro', name:'Azzurro', bg:'#8DBCDB', bar:'#0D324D', stem:'#FFFFFF'}
+];
+const iconTheme = () => { let id = 'petrolio'; try { id = localStorage.getItem(ICON_KEY) || id; } catch(e) {} return ICON_THEMES.find(t => t.id === id) || ICON_THEMES[0]; };
+function iconPng(t, size){
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const g = cv.getContext('2d'), k = size / 180;
+  const rr = (x,y,w,h,r,col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); g.fill(); };
+  g.fillStyle = t.bg; g.fillRect(0,0,size,size);
+  rr(45.9*k,35.4*k,88.2*k,21*k,10.5*k,t.bar);
+  rr(45.9*k,69*k,21*k,75.6*k,10.5*k,t.stem);
+  rr(113.1*k,69*k,21*k,75.6*k,10.5*k,t.stem);
+  return cv.toDataURL('image/png');
+}
+function applyIcon(){
+  try {
+    const t = iconTheme(), big = iconPng(t,180), small = iconPng(t,64);
+    document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(l => { l.href = big; });
+    document.querySelectorAll('link[rel="icon"]').forEach(l => { l.href = small; });
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t.bg;
+  } catch(e) {}
+}
+function renderSettings(){
+  $('top').className = 'top sub';
+  $('top').innerHTML = '<button class="icon" id="back" aria-label="Torna ai clienti">' + ICON.back + '</button><h1>Impostazioni</h1>';
+  $('back').addEventListener('click', () => { location.hash = 'clienti'; });
+  const cur = iconTheme().id;
+  $('view').innerHTML = '<section class="card"><h2>Colore dell\'icona</h2><div class="icopts">' + ICON_THEMES.map(t => '<button class="icopt" data-ic="' + t.id + '" aria-pressed="' + (t.id === cur) + '"><img alt="" src="' + iconPng(t, 128) + '"><span>' + t.name + '</span></button>').join('') + '</div>' +
+    '<p class="hint" style="margin:12px 0 0">Per vedere il nuovo colore sulla schermata Home, elimina la vecchia icona e aggiungi di nuovo l\'app da Safari (Condividi → Aggiungi alla schermata Home). Funziona sul sito Netlify: aperta dentro Claude, l\'icona la sceglie claude.ai.</p></section>';
+  $('view').querySelector('.icopts').addEventListener('click', e => {
+    const b = e.target.closest('.icopt'); if (!b) return;
+    try { localStorage.setItem(ICON_KEY, b.dataset.ic); } catch(err) {}
+    applyIcon(); renderSettings();
+  });
+}
 /* ---------- calendario ---------- */
 const CAL_TAG = 'Pirintivatore';
+const CAL_ID = '6e7138a80ec26707188258a3d516510d9cef56be56e222d056a2aadad59f2355@group.calendar.google.com'; // calendario condiviso «Piri-Studio»
+const WORK = {days: [1,2,3,4,5], from: 9, to: 18}; // disponibilità: lun–ven, 9–18
+const HOLI_CAL = 'it.italian#holiday@group.v.calendar.google.com'; // festività: giorni esclusi
+const BOOK_KEY = 'pirintivatore-link-prenotazione';
 const TEAM_GUESTS = [{name: 'Giacomo Langella', email: 'jackskycaptain@gmail.com'}, {name: 'Marco Langella', email: 'langella.marc0@gmail.com'}];
 let calState = 'idle', calEvents = [], calErr = '';
 const pad2 = n => String(n).padStart(2,'0');
@@ -542,8 +736,12 @@ async function loadEvents(){
   try {
     const now = new Date();
     const end = new Date(now); end.setDate(end.getDate() + 90);
-    const p = await call('Google Calendar', 'list_events', {startTime: localIso(now), endTime: localIso(end), fullText: CAL_TAG, orderBy: 'startTime', pageSize: 250});
-    const list = deep(p, 'events') || deep(p, 'items') || [];
+    const base = {startTime: localIso(now), endTime: localIso(end), orderBy: 'startTime', pageSize: 250};
+    const p = await call('Google Calendar', 'list_events', Object.assign({calendarId: CAL_ID}, base));
+    let old = null; // appuntamenti creati prima nel calendario personale con la parola «Pirintivatore»
+    try { old = await call('Google Calendar', 'list_events', Object.assign({fullText: CAL_TAG}, base)); } catch(e) {}
+    const seen = {}, list = [];
+    [].concat(deep(p, 'events') || deep(p, 'items') || [], old ? (deep(old, 'events') || deep(old, 'items') || []) : []).forEach(e => { const k = e.id || (e.summary + evStart(e)); if (!seen[k]) { seen[k] = 1; list.push(e); } });
     calEvents = list.filter(e => evStart(e) && e.status !== 'cancelled' && (!evDate(evEnd(e)) || evDate(evEnd(e)) > now))
       .sort((a,b) => (evDate(evStart(a)) || new Date(evStart(a))) - (evDate(evStart(b)) || new Date(evStart(b))));
     calState = 'ok';
@@ -556,9 +754,10 @@ async function loadEvents(){
 function renderCalendar(){
   $('top').className = 'top';
   $('top').innerHTML = '<h1>Calendario</h1><button class="icon" id="calRef" aria-label="Aggiorna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>';
-  $('view').innerHTML = navTabs('calendario') + '<div id="cal"></div>' + (mcp ? '<button class="fab" id="newEv">' + ICON.plus + 'Appuntamento</button>' : '');
+  $('view').innerHTML = navTabs('calendario') + (mcp ? '<div class="btns" style="margin:0 0 14px"><button class="btn ghost" id="avBtn">' + ICON.mail + 'Invia disponibilità</button></div>' : '') + '<div id="cal"></div>' + (mcp ? '<button class="fab" id="newEv">' + ICON.plus + 'Nuovo appuntamento</button>' : '');
   $('calRef').addEventListener('click', () => loadEvents());
   if ($('newEv')) $('newEv').addEventListener('click', () => eventForm(null));
+  if ($('avBtn')) $('avBtn').addEventListener('click', () => availForm(null));
   if (!mcp) { calState = 'off'; paintCal(); return; }
   if (calState === 'idle' || calState === 'err' || calState === 'off') loadEvents(); else paintCal();
 }
@@ -567,7 +766,7 @@ function paintCal(){
   if (calState === 'off') { box.innerHTML = '<div class="empty"><b>Calendario non collegato</b>Gli appuntamenti si vedono quando apri l\'app dentro Claude, collegata al tuo Google Calendar.</div>'; return; }
   if (calState === 'loading' && !calEvents.length) { box.innerHTML = '<p class="hint">Carico gli appuntamenti…</p>'; return; }
   if (calState === 'err') { box.innerHTML = '<p class="msg err"></p>'; box.firstChild.textContent = calErr; return; }
-  if (!calEvents.length) { box.innerHTML = '<div class="empty"><b>Nessun appuntamento</b>Nei prossimi 90 giorni non ci sono appuntamenti con i clienti.</div>'; return; }
+  if (!calEvents.length) { box.innerHTML = '<div class="empty"><b>Nessun appuntamento</b>Nei prossimi 90 giorni il calendario Piri Studio è libero.</div>'; return; }
   const days = {};
   calEvents.forEach(e => { const k = evDayKey(evStart(e)); (days[k] = days[k] || []).push(e); });
   const todayK = iso(new Date());
@@ -592,7 +791,9 @@ function eventForm(client){
     '<div class="two"><label><span class="lab">Ora</span><input class="in" id="e_ti2" type="time" value="10:00"></label><label><span class="lab">Luogo</span><input class="in" id="e_lo"></label></div>' +
     '<label><span class="lab">Note</span><textarea class="in" id="e_no" style="min-height:70px"></textarea></label>' +
     '<div class="guests"><span class="lab">Invita</span>' + TEAM_GUESTS.map((g,i) => '<label class="chk"><input type="checkbox" id="e_g' + i + '"> ' + esc(g.name) + '</label>').join('') + '</div>' +
-    '<p class="hint">Va nel tuo Google Calendar e compare qui finché non è passato.</p>' +
+    '<label class="chk"><input type="checkbox" id="e_cli"> Invita anche il cliente (se ha l\'email)</label>' +
+    '<label class="chk"><input type="checkbox" id="e_meet"> Aggiungi un link Google Meet</label>' +
+    '<p class="hint">Va nel calendario condiviso Piri Studio e compare qui finché non è passato.</p>' +
     '<div class="btns"><button class="btn" type="submit" id="e_go">Aggiungi al calendario</button></div><div id="conf"></div></form>');
   $('e_da').value = iso(t);
   const fillFrom = c => { if (!c) return; if (!$('e_ti').value || $('e_ti').dataset.auto) { $('e_ti').value = 'Incontro con ' + c.name; $('e_ti').dataset.auto = '1'; } if (!$('e_lo').value || $('e_lo').dataset.auto) { $('e_lo').value = c.addr || ''; $('e_lo').dataset.auto = '1'; } };
@@ -610,7 +811,9 @@ function eventForm(client){
     try {
       const desc = [CAL_TAG, c ? 'Cliente: ' + c.name + (c.ref ? ' (' + c.ref + ')' : '') + (c.refPhone || c.phone ? ' · ' + (c.refPhone || c.phone) : '') : '', $('e_no').value.trim()].filter(Boolean).join('\n\n');
       const guests = TEAM_GUESTS.filter((g,i) => $('e_g' + i).checked).map(g => ({email: g.email, displayName: g.name}));
-      const ev = {summary: title, startTime: localIso(start), endTime: localIso(end), location: $('e_lo').value.trim(), description: desc};
+      if ($('e_cli').checked && c && c.email) guests.push({email: c.email, displayName: c.ref || c.name});
+      const ev = {calendarId: CAL_ID, summary: title, startTime: localIso(start), endTime: localIso(end), location: $('e_lo').value.trim(), description: desc};
+      if ($('e_meet').checked) ev.addGoogleMeetUrl = true;
       if (guests.length) ev.attendees = guests;
       await call('Google Calendar', 'create_event', ev);
       busy = false; closeSheet(); calState = 'idle';
@@ -619,6 +822,94 @@ function eventForm(client){
       busy = false; $('e_go').disabled = false; $('e_go').textContent = 'Aggiungi al calendario';
       showMsg('Non aggiunto. ' + errText(Object.assign({server: 'Google Calendar'}, err)), true);
     }
+  });
+}
+
+/* ---------- invia disponibilità ---------- */
+function freeWindows(events, mins){
+  const busyL = events.filter(e => { const st = evStart(e), en = evEnd(e); return st.length > 10 && en.length > 10 && e.status !== 'cancelled' && e.transparency !== 'transparent'; })
+    .map(e => [evDate(evStart(e)).getTime(), evDate(evEnd(e)).getTime()]).sort((a,b) => a[0]-b[0]);
+  const HALF = 30*60000, up = t => Math.ceil(t/HALF)*HALF, down = t => Math.floor(t/HALF)*HALF;
+  const earliest = up(Date.now() + 2*3600000), out = [];
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + i);
+    if (!WORK.days.includes(d.getDay()) || (freeWindows.off || {})[iso(d)]) continue;
+    let from = Math.max(new Date(d).setHours(WORK.from,0,0,0), earliest);
+    const to = new Date(d).setHours(WORK.to,0,0,0);
+    busyL.forEach(([b0,b1]) => {
+      if (b1 <= from || b0 >= to) return;
+      if (b0 > from) { const a = up(from), z = down(b0); if (z - a >= mins*60000) out.push([a,z]); }
+      from = Math.max(from, b1);
+    });
+    const a = up(from), z = down(to); if (z - a >= mins*60000) out.push([a,z]);
+  }
+  return out;
+}
+const hm = t => { const d = new Date(t); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const dayLabel = t => new Date(t).toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long'});
+function waNum(p){ let n = String(p||'').replace(/[^\d+]/g,'').replace(/^\+/,'').replace(/^00/,''); if (/^3\d{8,9}$/.test(n)) n = '39' + n; return n; }
+function availForm(client){
+  let link = ''; try { link = localStorage.getItem(BOOK_KEY) || ''; } catch(e) {}
+  let wins = [], picked = {};
+  openSheet('Invia disponibilità',
+    '<form class="form" id="af" novalidate>' +
+    '<label><span class="lab">A chi</span><select class="in" id="a_cl"><option value="">Nessun cliente (copio il testo)</option>' + clients.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>').join('') + '</select></label>' +
+    '<label><span class="lab">Durata dell\'appuntamento</span><select class="in" id="a_du"><option value="30">30 minuti</option><option value="60" selected>1 ora</option><option value="90">1 ora e mezza</option><option value="120">2 ore</option></select></label>' +
+    '<div><span class="lab">Orari liberi (lun–ven 9–18, prossime 2 settimane)</span><div id="a_sl" class="res"><p>Controllo il tuo calendario e Piri Studio…</p></div></div>' +
+    '<label><span class="lab">Link della pagina di prenotazione Google (facoltativo)</span><input class="in" id="a_li" type="url" placeholder="https://calendar.app.google/…"></label>' +
+    '<label><span class="lab">Messaggio</span><textarea class="in" id="a_tx" style="min-height:190px"></textarea></label>' +
+    '<div class="btns"><button class="btn" type="button" id="a_cp">Copia il messaggio</button><a class="btn ghost" id="a_wa" href="#" hidden>Apri WhatsApp</a><button class="btn ghost" type="button" id="a_em" hidden>Invia per email</button></div><div id="conf"></div></form>');
+  $('a_li').value = link;
+  if (client) $('a_cl').value = client.id;
+  const cur = () => find($('a_cl').value);
+  const compose = () => {
+    const c = cur(), mins = +$('a_du').value, lk = safeUrl($('a_li').value.trim());
+    const durT = mins === 30 ? '30 minuti' : mins === 60 ? 'un\'ora' : mins === 90 ? 'un\'ora e mezza' : 'due ore';
+    const sel = wins.filter((w,i) => picked[i]);
+    const lines = sel.map(w => '• ' + dayLabel(w[0]) + ', ' + hm(w[0]) + '–' + hm(w[1]));
+    return 'Ciao' + (c ? ' ' + (c.ref || c.name).split(' ')[0] : '') + ', ecco quando sono libero per un appuntamento di ' + durT + ':\n\n' +
+      (lines.length ? lines.join('\n') : '• [scegli gli orari]') + '\n\nDimmi l\'orario che preferisci e ti mando l\'invito.' +
+      (lk ? '\n\nSe preferisci, puoi prenotare direttamente qui: ' + lk : '') + '\n\n' + (c && c.owner ? c.owner : TEAM[0]) + ' · Piri Studio';
+  };
+  const refresh = () => {
+    if (!$('a_tx').dataset.edited) $('a_tx').value = compose();
+    const c = cur(), ph = c ? waNum(c.refPhone || c.phone) : '';
+    $('a_wa').hidden = !ph; if (ph) $('a_wa').href = 'https://wa.me/' + ph + '?text=' + encodeURIComponent($('a_tx').value);
+    $('a_em').hidden = !(c && c.email);
+  };
+  const paintSlots = () => {
+    const box = $('a_sl');
+    if (!wins.length) { box.innerHTML = '<p>Nessun orario libero nelle prossime 2 settimane con questa durata.</p>'; refresh(); return; }
+    box.innerHTML = wins.map((w,i) => '<label class="chk"><input type="checkbox" data-i="' + i + '"' + (picked[i] ? ' checked' : '') + '> <span></span></label>').join('');
+    box.querySelectorAll('span').forEach((sp,i) => { sp.textContent = dayLabel(wins[i][0]) + ' · ' + hm(wins[i][0]) + '–' + hm(wins[i][1]); });
+    refresh();
+  };
+  let evs = null;
+  const build = () => { wins = freeWindows(evs, +$('a_du').value); picked = {}; wins.slice(0,3).forEach((w,i) => { picked[i] = true; }); paintSlots(); };
+  (async () => {
+    try {
+      const now = new Date(), end = new Date(now); end.setDate(end.getDate() + 15);
+      const base = {startTime: localIso(now), endTime: localIso(end), orderBy: 'startTime', pageSize: 250};
+      const [a, b] = await Promise.all([call('Google Calendar', 'list_events', base), call('Google Calendar', 'list_events', Object.assign({calendarId: CAL_ID}, base))]);
+      evs = [].concat(deep(a, 'events') || deep(a, 'items') || [], deep(b, 'events') || deep(b, 'items') || []);
+      freeWindows.off = {};
+      try { const hd = await call('Google Calendar', 'list_events', Object.assign({calendarId: HOLI_CAL}, base)); (deep(hd, 'events') || deep(hd, 'items') || []).forEach(e => { const st = evStart(e); if (st.length === 10) freeWindows.off[st] = 1; }); } catch(e) {}
+      if ($('a_sl')) build();
+    } catch(e) { if ($('a_sl')) { $('a_sl').innerHTML = '<p class="msg err"></p>'; $('a_sl').firstChild.textContent = 'Non riesco a leggere il calendario. ' + errText(Object.assign({server: 'Google Calendar'}, e)); } }
+  })();
+  $('a_sl').addEventListener('change', e => { const i = e.target.dataset.i; if (i !== undefined) { picked[i] = e.target.checked; refresh(); } });
+  $('a_du').addEventListener('change', () => { if (evs) build(); });
+  $('a_cl').addEventListener('change', refresh);
+  $('a_li').addEventListener('input', () => { try { localStorage.setItem(BOOK_KEY, $('a_li').value.trim()); } catch(e) {} refresh(); });
+  $('a_tx').addEventListener('input', () => { $('a_tx').dataset.edited = '1'; refresh(); });
+  $('a_cp').addEventListener('click', e => copy(e.currentTarget, $('a_tx').value));
+  $('a_em').addEventListener('click', async () => {
+    const c = cur(); if (!c || !c.email) return;
+    $('a_em').disabled = true; $('a_em').textContent = 'Invio…'; busy = true;
+    try {
+      await call('Gmail', 'send_message', {to: [c.email], subject: 'Disponibilità per un appuntamento · Piri Studio', body: $('a_tx').value});
+      busy = false; $('a_em').textContent = 'Inviata a ' + c.email; showMsg('Email inviata a ' + c.email + '.', false);
+    } catch(err) { busy = false; $('a_em').disabled = false; $('a_em').textContent = 'Invia per email'; showMsg('Non inviata. ' + errText(Object.assign({server: 'Gmail'}, err)), true); }
   });
 }
 /* ---------- bilancio ---------- */
@@ -640,32 +931,27 @@ function renderBalance(){
   $('top').className = 'top';
   $('top').innerHTML = '<h1>Bilancio ' + yearSel + '</h1><div class="yr"><button class="icon" id="yPrev" aria-label="Anno precedente"' + (yearSel <= FIRST_YEAR ? ' disabled' : '') + '>' + ICON.back + '</button><button class="icon" id="yNext" aria-label="Anno successivo">' + ICON.chev + '</button></div>';
   const Y = yearSel;
-  const OWN = ['matteo','marco'];
-  const rows = clients.filter(c => group(c) !== 'elab').map(c => ({c, o: ownerKey(c), ok: group(c) === 'lav', m: monthsFor(c, Y)})).map(r => Object.assign(r, {t: r.m.reduce((a,b) => a+b, 0)})).filter(r => r.t > 0)
+  const OWN = PEOPLE.map(pKey);
+  const rows = clients.filter(c => group(c) !== 'elab').map(c => ({c, o: ownerKey(c), team: teamOf(c).map(pKey), ok: group(c) === 'lav', m: monthsFor(c, Y)})).map(r => Object.assign(r, {t: r.m.reduce((a,b) => a+b, 0)})).filter(r => r.t > 0)
     .sort((a,b) => (OWN.indexOf(a.o) - OWN.indexOf(b.o)) || (b.ok - a.ok) || (b.t - a.t));
+  const share = (r, o) => r.team.includes(o) ? 1 / r.team.length : 0; // parti uguali tra chi partecipa
   const sum = f => rows.filter(f).reduce((a,r) => a + r.t, 0);
   const ok = sum(r => r.ok), wait = sum(r => !r.ok), all = ok + wait;
   const per = {};
-  OWN.forEach(o => { per[o] = {ok: sum(r => r.o === o && r.ok), wait: sum(r => r.o === o && !r.ok), n: rows.filter(r => r.o === o).length, m: {ok: Array(12).fill(0), w: Array(12).fill(0)}}; });
-  rows.forEach(r => r.m.forEach((v,i) => { per[r.o].m[r.ok ? 'ok' : 'w'][i] += v; }));
+  OWN.forEach(o => { per[o] = {ok: rows.reduce((a,r) => a + (r.ok ? r.t * share(r,o) : 0), 0), wait: rows.reduce((a,r) => a + (r.ok ? 0 : r.t * share(r,o)), 0), m: {ok: Array(12).fill(0), w: Array(12).fill(0)}}; });
+  rows.forEach(r => r.team.forEach(o => { if (per[o]) r.m.forEach((v,i) => { per[o].m[r.ok ? 'ok' : 'w'][i] += v / r.team.length; }); }));
   const mTot = MONTHS.map((x,i) => OWN.reduce((a,o) => a + per[o].m.ok[i] + per[o].m.w[i], 0));
   const peak = Math.max(1, ...mTot);
   const nElab = clients.filter(c => group(c) === 'elab').length;
   $('view').innerHTML = navTabs('bilancio') +
     '<section class="kpis">' +
       '<div class="kpi all"><span>In prospettiva</span><b class="num">' + eur0.format(all) + '</b><small>' + (all ? 'Confermato ' + eur0.format(ok) + ' · in conferma ' + eur0.format(wait) + ' · ' + eur0.format(all/12) + ' al mese in media' : 'Nessun incasso previsto') + '</small></div>' +
-      OWN.map(o => '<div class="kpi ' + o + '"><span class="own ' + o + '"><i></i>' + ownerName(o) + '</span><b class="num">' + eur0.format(per[o].ok + per[o].wait) + '</b><small class="split"><span>Confermato ' + eur0.format(per[o].ok) + '</span><span>In conferma ' + eur0.format(per[o].wait) + '</span></small></div>').join('') +
+      OWN.map(o => '<div class="kpi ' + o + '"><span class="own ' + o + '"><i></i>' + esc(PEOPLE[OWN.indexOf(o)]) + '</span><b class="num">' + eur0.format(per[o].ok + per[o].wait) + '</b><small class="split"><span>Confermato ' + eur0.format(per[o].ok) + '</span><span>In conferma ' + eur0.format(per[o].wait) + '</span></small></div>').join('') +
     '</section>' +
-    '<section class="card"><h2>Mese per mese</h2><div class="bars" role="img" aria-label="Incassi previsti per mese, divisi tra Matteo e Marco, confermati e in conferma">' +
+    '<section class="card"><h2>Mese per mese</h2><div class="bars" role="img" aria-label="Incassi previsti per mese, divisi tra ' + PEOPLE.join(', ') + ', confermati e in conferma">' +
       MONTHS.map((mn,i) => '<div class="bcol"><div class="bstack">' + OWN.slice().reverse().map(o => '<i class="' + o + ' w" style="height:' + (per[o].m.w[i]/peak*100).toFixed(2) + '%"></i><i class="' + o + '" style="height:' + (per[o].m.ok[i]/peak*100).toFixed(2) + '%"></i>').join('') + '</div><span class="bl">' + mn[0] + '</span><span class="bv num">' + (mTot[i] ? n0.format(mTot[i]) : '') + '</span></div>').join('') +
-    '</div><p class="legend"><span><i class="matteo"></i>Matteo</span><span><i class="marco"></i>Marco</span><span><i class="otone"></i>Pieno: confermato</span><span><i class="wtone"></i>Chiaro: in conferma</span></p></section>' +
-    '<section class="card"><h2>Clienti e mesi</h2>' + (rows.length
-      ? '<div class="scroll grid-wrap"><table class="mgrid"><thead><tr><th>Cliente</th>' + MONTHS.map(m => '<th>' + m + '</th>').join('') + '<th>Totale</th></tr></thead><tbody>' +
-        rows.map(r => '<tr><th><span class="own ' + r.o + '" title="' + ownerName(r.o) + '"><i></i></span><a href="#cliente-' + esc(r.c.id) + '">' + esc(r.c.name) + '</a></th>' + r.m.map(v => '<td class="' + (v ? r.o + (r.ok ? '' : ' w') : '') + '">' + (v ? n0.format(v) : '') + '</td>').join('') + '<td class="tot num">' + n0.format(r.t) + '</td></tr>').join('') +
-        '<tr class="sum"><th>Totale</th>' + mTot.map(v => '<td>' + (v ? n0.format(v) : '') + '</td>').join('') + '<td class="tot num">' + n0.format(all) + '</td></tr></tbody></table></div>' +
-        '<p class="legend"><span><i class="matteo"></i>Matteo</span><span><i class="marco"></i>Marco</span><span>Cella piena: confermato · bordo: in conferma</span></p>'
-      : '<p class="hint" style="margin:0">Nessun cliente confermato o da confermare con incassi nel ' + Y + '.</p>') +
-    '<p class="hint" style="margin:12px 0 0">Importi in euro senza IVA. Le rate partono dalla data di inizio del cliente, o da gennaio ' + FIRST_YEAR + ' se non è indicata.' + (nElab ? ' ' + nElab + (nElab === 1 ? ' cliente in elaborazione non è contato.' : ' clienti in elaborazione non sono contati.') : '') + '</p></section>' +
+    '</div><p class="legend">' + PEOPLE.map(n => '<span><i class="' + pKey(n) + '"></i>' + esc(n) + '</span>').join('') + '<span><i class="otone"></i>Pieno: confermato</span><span><i class="wtone"></i>Chiaro: in conferma</span></p>' +
+    '<p class="hint" style="margin:12px 0 0">Importi in euro senza IVA. Ogni incasso è diviso in parti uguali tra chi partecipa al progetto (in 2 il 50%, in 3 il 33%). Le rate partono dalla data di inizio del cliente, o da gennaio ' + FIRST_YEAR + ' se non è indicata.' + (nElab ? ' ' + nElab + (nElab === 1 ? ' cliente in elaborazione non è contato.' : ' clienti in elaborazione non sono contati.') : '') + '</p></section>' +
     (mcp ? '<p class="note"><a href="' + G.sheetUrl + '" style="color:var(--blue);font-weight:600">Apri il foglio clienti</a></p>' : '');
   $('yPrev').addEventListener('click', () => { if (yearSel > FIRST_YEAR) { yearSel--; renderBalance(); } });
   $('yNext').addEventListener('click', () => { yearSel++; renderBalance(); });
@@ -717,7 +1003,7 @@ function renderClient(c){
        ? '<div class="lockbar"><div><b>Da mandare</b>Preventivo salvato' + (c.savedAt ? ' il ' + esc(fmtDate(c.savedAt)) : '') + '. Tocca «Manda preventivo» per inviarlo.</div></div>'
      : '') +
     '<section class="card"><div class="who"><span class="av ' + ownerKey(c) + '">' + esc(initials(c.name)) + '</span><div><div class="n">' + esc(c.name) + '</div><div class="m">' + esc(c.subject || 'Nessun oggetto indicato') + '</div></div></div>' +
-    '<div class="facts">' + f('Seguito da',c.owner) + f('Referente',c.ref) + f('Tel. referente',c.refPhone) + f('Email',c.email) + f('Telefono locale',c.phone) + f('Sito',c.site) + f('P. IVA / C.F.',c.vat) + f('Indirizzo',c.addr) + f('SDI',c.sdi) + f('PEC',c.pec) + f('Inizio',fmtDate(c.start)) + '</div>' + (qlink || link ? '<p class="doclinks">' + (qlink ? '<a href="' + esc(qlink) + '">Preventivo su Drive</a>' : '') + (link ? '<a href="' + esc(link) + '">Contratto su Drive</a>' : '') + '</p>' : '') + '</section>' +
+    '<div class="facts">' + f('Seguito da',c.owner) + f('Partecipanti', teamOf(c).join(', ')) + f('Referente',c.ref) + f('Tel. referente',c.refPhone) + f('Email',c.email) + f('Telefono locale',c.phone) + f('Sito',c.site) + f('P. IVA / C.F.',c.vat) + f('Indirizzo',c.addr) + f('SDI',c.sdi) + f('PEC',c.pec) + f('Inizio',fmtDate(c.start)) + '</div>' + (qlink || link ? '<p class="doclinks">' + (qlink ? '<a href="' + esc(qlink) + '">Preventivo su Drive</a>' : '') + (link ? '<a href="' + esc(link) + '">Contratto su Drive</a>' : '') + '</p>' : '') + '</section>' +
     '<section class="card"><h2>Aggiornamenti</h2><div id="upd"></div><button class="add" id="addUpd">' + ICON.plus + 'Aggiungi aggiornamento</button></section>' +
     '<section class="card' + (L ? ' locked' : '') + '"><h2>Gestione annua e servizi</h2><div id="items"></div><label class="addsel"><span class="mini">Aggiungi voce</span><select class="in" id="addKind"><option value="">+ Aggiungi voce…</option>' + ADDABLE.map(k => '<option value="' + k + '">' + KINDS[k] + '</option>').join('') + '</select></label>' +
     '<div class="rates"><span class="lab">Numero di rate</span><div class="step"><button id="minus" aria-label="Una rata in meno">−</button><input id="n" type="number" inputmode="numeric" min="1" max="120" aria-label="Numero di rate"><button id="plus" aria-label="Una rata in più">+</button></div></div></section>' +
@@ -774,7 +1060,7 @@ function renderClient(c){
     const it = c.items.find(x => x.id === +box.dataset.id); const k = e.target.dataset.f; if (!it || !k) return;
     if (k === 'once') { it.once = !!e.target.value; if (!it.once && !it.qty) it.qty = 12; drawItems(c); update(c); return; }
     if (k === 'kind') { it.kind = e.target.value; if (it.kind !== 'funzione' && it.kind !== 'altro') it.desc = ''; drawItems(c); update(c); return; }
-    it[k] = k === 'desc' ? e.target.value : num(e.target.value);
+    it[k] = k === 'desc' || k === 'det' ? e.target.value : num(e.target.value);
     update(c);
   });
   $('items').addEventListener('click', e => {
@@ -788,7 +1074,8 @@ function drawItems(c, L){
   const ro = L ? ' readonly' : '';
   const opts = it => (it.kind === 'altro' ? ['altro'] : []).concat(ADDABLE).map(k => '<option value="' + k + '"' + (k === it.kind ? ' selected' : '') + '>' + (k === 'altro' ? esc(it.desc || 'Altra voce') : KINDS[k]) + '</option>').join('');
   const head = it => '<div class="desc"><select class="in kindsel" data-f="kind" aria-label="Tipo di voce"' + (L ? ' disabled' : '') + '>' + opts(it) + '</select><button class="del" data-del="' + it.id + '" aria-label="Rimuovi la voce">×</button></div>' +
-    (it.kind === 'funzione' ? '<input class="in" style="margin-top:8px" id="d' + it.id + '" data-f="desc" placeholder="Qual è la funzione aggiuntiva?" aria-label="Funzione aggiuntiva"' + ro + '>' : '');
+    (it.kind === 'funzione' ? '<input class="in" style="margin-top:8px" id="d' + it.id + '" data-f="desc" placeholder="Qual è la funzione aggiuntiva?" aria-label="Funzione aggiuntiva"' + ro + '>' : '') +
+    '<textarea class="in" style="margin-top:8px;min-height:64px" id="t' + it.id + '" data-f="det" placeholder="Cosa comprende (una riga per punto, va nel preventivo e nel contratto)" aria-label="Cosa comprende"' + ro + '></textarea>';
   $('items').innerHTML = c.items.length ? c.items.map(it =>
     '<div class="item" data-id="' + it.id + '">' + head(it) +
     '<div class="row' + (it.once ? ' once' : '') + '"><label class="pay"><span class="lab">Pagamento</span><select class="in" data-f="once" aria-label="Tipo di prezzo"' + (L ? ' disabled' : '') + '><option value="">Mensile</option><option value="1"' + (it.once ? ' selected' : '') + '>Una tantum</option></select></label>' +
@@ -796,7 +1083,7 @@ function drawItems(c, L){
     '<label><span class="lab">Prezzo unitario</span><input class="in r" id="p' + it.id + '" data-f="price" type="number" inputmode="decimal" step="any"' + ro + '></label>' +
     '<div><span class="lab" style="text-align:right">Importo</span><span class="amt" id="a' + it.id + '"></span></div></div></div>').join('')
     : '<p class="hint" style="margin:0">Nessuna voce. Aggiungi la prima.</p>';
-  c.items.forEach(it => { if ($('d'+it.id)) $('d'+it.id).value = it.desc; if ($('q'+it.id)) $('q'+it.id).value = it.qty; $('p'+it.id).value = it.price || ''; $('p'+it.id).placeholder = '0'; });
+  c.items.forEach(it => { if ($('d'+it.id)) $('d'+it.id).value = it.desc; if ($('t'+it.id)) $('t'+it.id).value = it.det || ''; if ($('q'+it.id)) $('q'+it.id).value = it.qty; $('p'+it.id).value = it.price || ''; $('p'+it.id).placeholder = '0'; });
   $('extras').innerHTML = c.extras.map(x => '<div class="xrow"><label for="x' + x.id + '"></label><div class="money"><input class="in r" id="x' + x.id + '" type="number" inputmode="decimal" step="any" min="0" placeholder="0"' + ro + '><span>€</span></div></div>').join('');
   c.extras.forEach(x => { $('extras').querySelector('label[for="x' + x.id + '"]').textContent = x.desc; $('x'+x.id).value = x.price || ''; });
   if (L) $('n').readOnly = true;
@@ -888,17 +1175,18 @@ function clientForm(c){
   const d = c || {};
   const fld = ([k,l,t]) => '<label><span class="lab">' + l + '</span>' + (t === 'area'
     ? '<textarea class="in" id="f_' + k + '"></textarea>'
+    : t === 'people' ? '<span class="people" id="f_' + k + '">' + PEOPLE.map(n => '<label><input type="checkbox" value="' + esc(n) + '">' + esc(n) + '</label>').join('') + '</span>'
     : t === 'select' ? '<select class="in" id="f_' + k + '">' + TEAM.map(n => '<option>' + esc(n) + '</option>').join('') + '</select>'
     : '<input class="in" id="f_' + k + '" type="' + t + '">') + '</label>';
   openSheet(isNew ? 'Nuovo cliente' : 'Modifica cliente',
     '<form class="form" id="cf" novalidate>' + (mcp ? '<div class="finder"><label><span class="lab">Cerca il locale su Mapbox</span><input class="in" id="fq" type="search" placeholder="Es. Black Sheep Asti" autocomplete="off"></label><div class="res" id="fres"></div></div>' : '') + FIELDS.map(fld).join('') + '<p class="hint" id="ferr" hidden>Inserisci almeno il nome del cliente.</p>' +
     '<div class="btns"><button class="btn" type="submit">' + (isNew ? 'Crea cliente' : 'Salva') + '</button>' +
     (isNew ? '' : '<button class="btn danger" type="button" id="delC">Elimina cliente</button>') + '</div></form>');
-  FIELDS.forEach(([k]) => { $('f_'+k).value = d[k] || (k === 'owner' ? TEAM[0] : k === 'start' && isNew ? nextJan1() : ''); });
+  FIELDS.forEach(([k,,t]) => { if (t === 'people') { const tm = isNew ? [TEAM[0]] : teamOf(d); $('f_'+k).querySelectorAll('input').forEach(i => { i.checked = tm.includes(i.value); }); } else $('f_'+k).value = d[k] || (k === 'owner' ? TEAM[0] : ''); });
   if (mcp) setupFinder();
   $('cf').addEventListener('submit', e => {
     e.preventDefault();
-    const v = {}; FIELDS.forEach(([k]) => { v[k] = $('f_'+k).value.trim(); });
+    const v = {}; FIELDS.forEach(([k,,t]) => { v[k] = t === 'people' ? [...$('f_'+k).querySelectorAll('input:checked')].map(i => i.value).join(', ') : $('f_'+k).value.trim(); });
     if (!v.name) { $('ferr').hidden = false; $('f_name').focus(); return; }
     if (isNew) {
       const nc = norm(Object.assign({id:'c' + Date.now().toString(36), n:12, nextItem:2, status:'', items:[Object.assign({id:1}, DEFAULT_GESTIONE)]}, v));
@@ -977,7 +1265,7 @@ function docSheet(c, kind){
   const txt = kind === 'q' ? quoteText(c) : contractText(c);
   const L = locked(c);
   openSheet(kind === 'q' ? 'Preventivo' : 'Contratto',
-    '<div class="doc"></div>' + (kind === 'c' ? '<p class="hint" style="margin-top:10px">Anteprima. Il contratto vero viene creato dal tuo modello su Google Drive.</p>' : '') +
+    '<div class="doc"></div>' + (kind === 'c' ? '<p class="hint" style="margin-top:10px">Anteprima del testo. Il PDF vero usa il modello fisso del Perinator, con la grafica nero e ambra.</p>' : '') +
     '<div class="btns">' + (L ? '' : '<button class="btn" id="goSend">' + ICON.mail + 'Invia ' + (kind === 'q' ? 'preventivo' : 'contratto') + '</button>') + '<button class="btn ghost" id="cp">Copia testo</button></div>');
   $('sheet').querySelector('.doc').textContent = txt;
   if (!L) $('goSend').addEventListener('click', () => sendSheet(c, kind));
@@ -997,7 +1285,7 @@ function sendSheet(c, kind){
     '<div class="form"><label><span class="lab">A</span><input class="in" id="s_to" type="email" placeholder="Email del cliente"></label>' +
     '<label><span class="lab">Oggetto</span><input class="in" id="s_sub"></label>' +
     '<label><span class="lab">Messaggio</span><textarea class="in" id="s_body" style="min-height:220px"></textarea></label></div>' +
-    (isQ ? '' : '<p class="hint" style="margin-top:10px">' + (mcp ? 'Il contratto viene creato dal tuo modello su Drive, compilato con i dati del cliente e allegato in PDF.' : 'Allega il contratto alla mail prima di inviarla.') + '</p>') +
+    (isQ ? '' : '<p class="hint" style="margin-top:10px">' + (mcp ? 'Il contratto viene creato con il modello fisso del Perinator (cartella Contratti su Drive) e allegato in PDF.' : 'Allega il contratto alla mail prima di inviarla.') + '</p>') +
     '<div class="btns" id="sbtns">' + (mcp
       ? '<button class="btn" id="go">' + ICON.mail + (isQ ? 'Manda preventivo' : 'Invia contratto') + '</button>'
       : '<a class="btn" id="mailto" href="#">' + ICON.mail + 'Apri nella mail</a><button class="btn ghost" id="cp2">Copia messaggio</button>') + '</div>' +
@@ -1040,20 +1328,17 @@ async function doSend(c, kind, v){
   ['s_to','s_sub','s_body'].forEach(id => { $(id).readOnly = true; });
   $('go').disabled = true;
   const isQ = kind === 'q';
-  const list = isQ ? ['Salvo il preventivo su Drive', 'Preparo il PDF', 'Invio della mail'] : ['Creo il contratto dal modello', 'Compilo i dati del cliente', 'Preparo il PDF', 'Invio della mail'];
+  const list = isQ ? ['Salvo il preventivo su Drive', 'Preparo il PDF', 'Invio della mail'] : ['Creo il contratto con il modello Perinator', 'Preparo il PDF', 'Invio della mail'];
   let at = 0, url = '';
   try {
     let attachments;
     if (!isQ) {
       steps(list, at);
-      const copyRes = await call('Google Drive', 'copy_file', {fileId: G.template, parentId: G.folder, title: 'Contratto – ' + c.name + ' – ' + today().replace(/\//g,'-')});
-      const docId = deep(copyRes, 'id');
-      url = deep(copyRes, 'viewUrl') || (docId ? 'https://docs.google.com/document/d/' + docId + '/edit' : '');
+      const cRes = await call('Google Drive', 'create_file', {title: 'Contratto – ' + c.name + ' – ' + today().replace(/\//g,'-'), parentId: G.folder, textContent: contractHtml(c), contentMimeType: 'text/html'});
+      const docId = deep(cRes, 'id');
+      url = deep(cRes, 'viewUrl') || (docId ? 'https://docs.google.com/document/d/' + docId + '/edit' : '');
       if (!docId) throw {code:'tool_error', server:'Google Drive', message:'non ho ricevuto il documento creato.'};
       c.contractUrl = safeUrl(url);
-      steps(list, ++at);
-      const f = fills(c);
-      await call('Google Docs', 'update_doc', {documentId: docId, requests: Object.keys(f).map(k => ({replaceAllText: {containsText: {text: '{{' + k + '}}', matchCase: true}, replaceText: f[k]}}))});
       steps(list, ++at);
       const pdfRes = await mcp.callTool('Google Drive', 'download_file_content', {fileId: docId, exportMimeType: 'application/pdf'});
       const b64 = findBlob(pdfRes);
@@ -1106,9 +1391,14 @@ function copy(btn, text){
 }
 
 loadLocal();
+applyIcon();
 route();
 connect();
 }
 </script>
+<script>
+(function(){var el=document.getElementById('intro');if(!el)return;var go=function(){if(el.parentNode)el.parentNode.removeChild(el);};el.addEventListener('click',go);setTimeout(go,2800);})();
+</script>
 </body>
 </html>
+
